@@ -23,7 +23,6 @@ services:
   - type: web
     name: bhoottrace
     runtime: static
-    plan: free
     branch: main
     autoDeploy: true
     buildCommand: sh deploy/build_static.sh

@@ -4,12 +4,17 @@
 ![Three.js](https://img.shields.io/badge/Three.js-0.187.0-000000?logo=threedotjs&logoColor=white)
 ![No build step](https://img.shields.io/badge/frontend-no%20build%20step-8a6d3b)
 ![Database](https://img.shields.io/badge/SQLite-WAL-003B57?logo=sqlite&logoColor=white)
+![License: MIT](https://img.shields.io/badge/license-MIT-green)
 
 > **One guest. Two signatures. Something else checked in.**
 
 An interactive horror investigation in a real-time 3D Kerala guesthouse. You sign the register, the bell stays silent, and a second guest appears who never arrived. To break the curse you work out what really happened, using real evidence from a real server.
 
 The ghost is a software bug. The game teaches it by making you live it.
+
+**Play it:** https://bhoottrace.onrender.com
+
+The backend runs on Render's free tier and sleeps when idle, so the first request after a quiet period can take about a minute. The page shows a connection status while it wakes.
 
 ---
 
@@ -233,16 +238,33 @@ The test servers use temporary databases and OS-chosen ports, never `bhoottrace.
 
 ## Deployment
 
-The frontend is static and the backend is a long-running Python process, so they can be hosted separately:
+BhootTrace runs on Render's **free tier** as two services deployed from this repository's `main` branch. Both redeploy automatically on every push.
 
-1. Serve `bhoottrace/static/` from any static host.
-2. Run `python bhoottrace/server.py --host 0.0.0.0` on a host that supports a long-running process. It reads the port from the `PORT` environment variable.
-3. Set `ALLOWED_ORIGIN` on the backend to the static site's origin.
-4. Set `window.BHOOTTRACE_API_BASE` in `config.js` to the backend URL.
+| Part | Service | URL |
+|---|---|---|
+| Frontend | Static site `bhoottrace` (CDN, never sleeps) | https://bhoottrace.onrender.com |
+| Backend | Python web service `bhoottrace-api` (free instance, Singapore) | https://bhoottrace-api.onrender.com |
 
-Notes: free hosts may sleep the backend, so the page sends a health check as soon as it loads and shows an honest connection status instead of pretending to be ready. SQLite may live on ephemeral storage; each playthrough uses fresh server-issued ids, and a restart mid-game is detected and reported.
+How it is configured:
 
-Deployment configuration and a hosted demo link are not part of the repository yet.
+| Setting | Backend `bhoottrace-api` | Frontend `bhoottrace` |
+|---|---|---|
+| Build command | `python --version` (nothing to install, standard library only) | `sh deploy/build_static.sh` |
+| Start command | `python bhoottrace/server.py --host 0.0.0.0` | none (static) |
+| Publish directory | n/a | `public` |
+| Environment | `PYTHON_VERSION=3.14.3`, `ALLOWED_ORIGIN=https://bhoottrace.onrender.com` | `BHOOTTRACE_API_BASE=https://bhoottrace-api.onrender.com` |
+| Port | Render sets `PORT`; the server reads it | n/a |
+
+`deploy/build_static.sh` copies `bhoottrace/static/` into `public/` (with `index.html` at the root, so the absolute `/static/...` paths resolve) and writes the backend origin into `config.js`. [`render.yaml`](render.yaml) describes the same setup as a Render Blueprint. The services were created through the Render API rather than by applying the Blueprint, so treat the file as a reference.
+
+Behaviour on the free tier:
+
+- **Cold starts.** Free web services sleep after about 15 minutes without traffic. The frontend is a static site, so the title and room load immediately. The page sends a health check as soon as it loads and shows an honest connection status while the backend wakes. Check-in stays disabled until the server really answers, and a retry is offered after 90 seconds. Nothing is simulated.
+- **Ephemeral storage.** SQLite lives on the instance's disk, which is cleared on restart and redeploy. Every playthrough uses fresh server-issued ids, and a restart in the middle of a game is detected and reported as "Start a new night". There is no persistent disk and no database service, so the cost is zero.
+- **CORS.** Only the frontend's origin may call the API cross-origin. There is no wildcard.
+- **The lost confirmation through a proxy.** Render's proxy turns the deliberately dropped connection into a 502 without CORS headers, so the browser sees a failed request. The game never treats that as proof of the incident. It reads the server's event log and requires a `reply-withheld` event.
+
+To deploy your own copy, fork the repository and create a free Python web service and a free static site with the settings above. Set `ALLOWED_ORIGIN` to your static site's URL and `BHOOTTRACE_API_BASE` to your backend's URL.
 
 ## Accessibility
 
@@ -284,8 +306,9 @@ The project was developed spec-first with Kiro. The `.kiro/` folder holds:
 ## Credits
 
 - [Three.js](https://threejs.org/) 0.187.0, MIT licensed, vendored in `bhoottrace/static/vendor/three/`.
-- Geometry, textures and audio are generated in code. The guesthouse and its lore are original fiction.
+- Geometry, textures and audio are generated in code. There are no external textures, models, music or voice recordings. See the [asset manifest](bhoottrace/static/assets/ASSET_MANIFEST.md).
+- The guesthouse, the investigator and the story are original fiction.
 
 ## License
 
-A licence has not been chosen yet. Until one is added, all rights are reserved by the author.
+Released under the [MIT License](LICENSE). Copyright (c) 2026 Abhishek R. Three.js is vendored under its own MIT licence in `bhoottrace/static/vendor/three/LICENSE`.

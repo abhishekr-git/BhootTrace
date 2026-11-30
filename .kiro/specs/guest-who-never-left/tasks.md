@@ -664,7 +664,7 @@ The Story_Director command differs from the design's `node --test bhoottrace/tes
     - Completion checkpoint: the owner plays 4A and 4B in Chrome at http://127.0.0.1:8000/ and reaches CASE SOLVED on both.
     - _Requirements: 9.6, 9.7, 22.1, 22.7, 25.1, 25.2, 25.4, 25.5, 40.4, 40.8, 43.5, 43.8, 56.1, 56.2, 56.3, 56.4, 57.5, 61.9_
 
-  - [-] 10.8 Extend the browser check with the story-path scenarios
+  - [ ] 10.8 Extend the browser check with the story-path scenarios
     - Priority: P0 · Depends on: 10.7 · Effort: M (~10 min owner)
     - Do: in `check_scene_3d.mjs` (page opened with `?qa=1`): branch 4A and 4B end to end, the wrong-repair path and the verified Safe_Retry. Assert from the QA log and real temporary-database reads: each Signature_Moment's visual, audio, narrative and technical trigger fired in its Table 6 state on both branches; no mapped effect before its Story_Event; the silent bell, Apparition, Bhoot_Vision and exorcism each gate progress; exactly one enabled Objective in every waiting state; displayed Slip_Ids and Receipts equal the database rows; a double click while pending sends one request; hit regions at least 44 × 44; a typed name `<img src=x onerror=alert(1)>` renders as text; no third-party requests. Print whether WebGL or the Fallback_Scene ran.
     - Expected result: an automated proof that the M1 story works on real backend evidence.
@@ -750,7 +750,7 @@ The Story_Director command differs from the design's `node --test bhoottrace/tes
     - Completion checkpoint: the owner drags the view at CHECK_IN_READY.
     - _Requirements: 31.5, 32.1, 32.2_
 
-  - [-]* 13.2 Add rain, haze, lamp flame, thunder and selective bloom
+  - [ ]* 13.2 Add rain, haze, lamp flame, thunder and selective bloom
     - Priority: P1 · Depends on: 11 · Effort: M (~10 min owner)
     - Do: new `static/atmosphere.js` registered in `renderer3d.js`: instanced rain and glass streaks in one wind direction, less in Lighting_State C; fog plus a dust sprite or motes near lights; a flame billboard whose flicker grows only during supernatural Story_Events and stays steady after REPAIR_VERIFIED; thunder flashes at most three per second, off under Reduced_Effects; bloom only on selected emissive objects.
     - Expected result / Acceptance: a living storm that never hides objects or changes the story.
@@ -766,7 +766,7 @@ The Story_Director command differs from the design's `node --test bhoottrace/tes
     - Completion checkpoint: the owner views SM-3 and SM-5 in Chrome.
     - _Requirements: 33.4, 34.5, 34.6_
 
-  - [-]* 13.4 Upgrade Bhoot_Vision presentation
+  - [ ]* 13.4 Upgrade Bhoot_Vision presentation
     - Priority: P1 · Depends on: 11 · Effort: M (~10 min owner)
     - Do: in `bhoot-vision.js`: the lens rises and its inner ring rotates on activation; inspect-to-expand details per revealed object; animated dash flow along event paths.
     - Expected result / Acceptance: same objects, order, labels and values as P0.
@@ -830,7 +830,7 @@ The Story_Director command differs from the design's `node --test bhoottrace/tes
 - [ ] 15. M2 · Environmental storytelling, pacing and experience Build_Checks
   - Priority: P0 (15.3, 15.5, 15.6 optional) · Depends on: 11 · Section effort: ~30 min owner (P0)
 
-  - [-] 15.1 Enforce the Table 9 discovery chain and Written_Line legibility
+  - [ ] 15.1 Enforce the Table 9 discovery chain and Written_Line legibility
     - Priority: P0 · Depends on: 11 · Effort: M (~10 min owner)
     - Do: in `dialogue.js` and `effects.js`: start each Table 9 non-verbal carrier no later than its text support and before its motivated interaction is enabled, logging a `discovery` entry for each; render each Written_Line on its object at the framing anchor with a capital-letter height of at least 12 CSS px in a 1280 × 720 viewport and leave it there; hold the framing anchor and any state change that needs the next line for the Reading_Estimate unless skipped; when muted, show every sound carrier as a Caption.
     - Expected result: objects carry each discovery before text supports it.
@@ -913,7 +913,7 @@ The Story_Director command differs from the design's `node --test bhoottrace/tes
     - Completion checkpoint: the Static_Host URL shows the title frame in Chrome.
     - _Requirements: 49.1, 49.6, 62.1, 62.3, 62.15, 62.17_
 
-  - [ ] 17.3 Run the fresh-session public check, including a cold start
+  - [-] 17.3 Run the fresh-session public check, including a cold start
     - Priority: P0 · Depends on: 17.2 · Effort: M (~10 min owner)
     - Do: `bhoottrace/browser_check/check_public.mjs <static-url> <api-url>` reusing `cdp_harness.mjs`: a fresh Chrome profile plays branch 4A and the verified Safe_Retry; the Lost_Acknowledgement is confirmed through `/api/trace` (`reply-withheld`) and `/api/verify` returns passed; `curl`-style checks of `/api/health` and an OPTIONS preflight from the static origin. Cold start: after the web service has idled 15+ minutes, open the Static_Host URL and confirm the Identity_Frame and Connection_Status appear before the backend answers. Write the result to `docs/qa/public-smoke-<date>.md`.
     - Expected result: proof the public deployment works end to end and handles the sleeping backend honestly.
