@@ -90,22 +90,3 @@ My internal polish target is four of five players explaining both possible outco
 | 50–63 s | Ten retries return one entry. Tomorrow’s genuine return creates another. Keep the saved entry IDs legible on a phone. |
 | 63–80 s | Show the actual Kiro spec and hook result from your web project. Explain the precise project decision they helped you make. |
 | 80–90 s | Name the audience and give the real playtest result, or simply invite the judge to try their own name if no pilot has taken place. |
-
-## Prize strategy and time budget
-
-The best-matched cash target is **Best Student Project in Costume Contest**. It awards $1,500 plus a one-year Kiro Pro Max subscription. All team members must satisfy the student requirements. Include LinkedIn profile, student email, school, degree and year in the submission form. The entry can also compete for the main Costume Contest award. For Best Demo, the rules require a top-decile overall eligible score as well as the strongest eligible presentation score. [Official judging and prize rules](https://kiroween.devpost.com/rules)
-
-For a broader chance of any award, use the evidence from the build to write “The night our check-in succeeded and nobody heard the bell.” Publish on a third-party blog during the submission period, mention Kiroween Hackathon 2026 and include the post URL in Devpost. Up to 100 of the highest-scoring qualifying *submissions* earn 2,000 Kiro credits each. A good article alone cannot establish a cash-prize probability. [Competition page](https://kiroween.devpost.com/)
-
-**What would 20% mean?** This year's table lists 15 cash award slots across all tracks. Last year's gallery lists 747 projects. If this year's eligible field happened to have the same size, at most about 2% of projects could take a cash prize because some winners can receive multiple awards. This is an illustration of field-wide scarcity. An individual project's chances depend on its eligible tracks, the competition and the finished submission. For the blog award, 100 places among 500 qualifying entries would cover 20% of that pool. The number of qualifying entries is unknown. The available evidence supports aiming for a competitive student entry and a qualifying blog post while keeping 20% as a goal. [2025 gallery](https://kiroween-2025.devpost.com/project-gallery) · [2026 prize table and selection rules](https://kiroween.devpost.com/rules)
-
-| Two-hour session | Done when |
-|---|---|
-| Nov 29 | The first minute runs in Kiro. One real write survives a lost reply. |
-| Nov 30 | Both silent histories run on separate pages. Protected retries and genuine return visits pass the tests. |
-| Dec 1 | The browser build is reachable from a second device. Every visible clue comes from the visitor’s own records. |
-| Dec 2 | The house works on a phone, with keyboard access and sound off. Gather the short, individual playtests. |
-| Dec 3 | Fix the biggest observed problem. Record the video and write the blog post from the actual build. |
-| Dec 4 | Test a fresh visit, the public app, GitHub license and root `/.kiro` directory, public YouTube demo under three minutes, and student details. Submit with time to spare. |
-
-The listed deadline is **Saturday, December 5 at 3:30 a.m. IST**. An earlier personal cutoff on Friday, December 4 leaves time for an upload or hosting problem. [Devpost deadline and submission requirements](https://kiroween.devpost.com/)
