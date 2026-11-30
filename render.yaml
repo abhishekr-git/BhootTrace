@@ -1,0 +1,40 @@
+# Render Blueprint: free tier only.
+#   - bhoottrace-api  Python web service (long-running server, SQLite on ephemeral disk)
+#   - bhoottrace      static site (CDN, never sleeps) built from bhoottrace/static
+# No databases, persistent disks or paid instance types.
+services:
+  - type: web
+    name: bhoottrace-api
+    runtime: python
+    plan: free
+    region: singapore
+    branch: main
+    autoDeploy: true
+    buildCommand: python --version
+    startCommand: python bhoottrace/server.py --host 0.0.0.0
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.14.3
+      # The static site's origin: the only origin allowed to call /api/* cross-origin.
+      - key: ALLOWED_ORIGIN
+        value: https://bhoottrace.onrender.com
+
+  - type: web
+    name: bhoottrace
+    runtime: static
+    plan: free
+    branch: main
+    autoDeploy: true
+    buildCommand: sh deploy/build_static.sh
+    staticPublishPath: public
+    envVars:
+      - key: BHOOTTRACE_API_BASE
+        value: https://bhoottrace-api.onrender.com
+    headers:
+      - path: /*
+        name: X-Content-Type-Options
+        value: nosniff
+      - path: /static/vendor/*
+        name: Cache-Control
+        value: public, max-age=86400

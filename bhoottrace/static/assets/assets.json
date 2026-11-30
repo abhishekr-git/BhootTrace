@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "about": "Machine-readable Asset_Manifest (see ASSET_MANIFEST.md). Lists only files present in the repository and procedural assets generated in code. File paths are relative to bhoottrace/static/ and are served under /static/.",
+  "about": "Machine-readable Asset_Manifest (see ASSET_MANIFEST.md). Lists the vendored library and the assets generated in code. No external textures, models, music or voice recordings are used. Paths are relative to bhoottrace/static/ and served under /static/.",
   "libraries": [
     {
       "id": "three",
@@ -11,7 +11,7 @@
       "homepage": "https://threejs.org/",
       "author": "three.js authors",
       "licence": "MIT",
-      "attribution": "Three.js, Copyright © 2010-2026 three.js authors, MIT License.",
+      "attribution": "Three.js, Copyright \u00a9 2010-2026 three.js authors, MIT License.",
       "licenceFile": "vendor/three/LICENSE",
       "files": [
         {
@@ -48,8 +48,10 @@
       "purpose": "room shell, desk, window, key rack, clock, chair, lantern, mirror, oil lamp",
       "author": "BhootTrace project",
       "licence": "original",
-      "generatedIn": ["geometry/room.js"],
-      "status": "to create (task 8.3)"
+      "generatedIn": [
+        "geometry/room.js"
+      ],
+      "status": "present"
     },
     {
       "id": "hero-geometry",
@@ -57,8 +59,11 @@
       "purpose": "telephone, guestbook, slips, carbon, pen, bell, lens, Room_Token key",
       "author": "BhootTrace project",
       "licence": "original",
-      "generatedIn": ["geometry/hero.js", "renderer3d.js"],
-      "status": "to create (tasks 8.4, 8.5)"
+      "generatedIn": [
+        "geometry/hero.js",
+        "renderer3d.js"
+      ],
+      "status": "present"
     },
     {
       "id": "canvas-textures",
@@ -66,7 +71,11 @@
       "purpose": "colour map plus roughness/AO/metalness data map and normal map for each PBR material",
       "author": "BhootTrace project",
       "licence": "original",
-      "generatedIn": ["geometry/texture-gen.js", "geometry/textures.js", "geometry/materials.js"],
+      "generatedIn": [
+        "geometry/texture-gen.js",
+        "geometry/textures.js",
+        "geometry/materials.js"
+      ],
       "status": "present"
     },
     {
@@ -75,26 +84,35 @@
       "purpose": "soft grounding shadow under each object",
       "author": "BhootTrace project",
       "licence": "original",
-      "generatedIn": ["geometry/texture-gen.js", "geometry/textures.js"],
+      "generatedIn": [
+        "geometry/texture-gen.js",
+        "geometry/textures.js"
+      ],
       "status": "present"
-    },
-    {
-      "id": "rain-dust-sprites",
-      "name": "Rain and dust sprites",
-      "purpose": "rain streaks and motes near lights",
-      "author": "BhootTrace project",
-      "licence": "original",
-      "generatedIn": ["atmosphere.js"],
-      "status": "to create (task 13.2, optional P1)"
     },
     {
       "id": "procedural-sfx",
       "name": "Procedural SFX",
-      "purpose": "rain, bell, footsteps, telephone, lens, paper and pen sounds",
+      "purpose": "rain, wind, thunder, telephone, footsteps, bells, lens and paper sounds, synthesised with Web Audio",
       "author": "BhootTrace project",
       "licence": "original",
-      "generatedIn": ["sound.js", "audio-director.js"],
-      "status": "sound.js present; audio-director.js to create (task 10.4)"
+      "generatedIn": [
+        "audio-synth.js",
+        "audio-director.js"
+      ],
+      "status": "present"
+    },
+    {
+      "id": "rain-dust-atmosphere",
+      "name": "Rain streaks, dust motes, lightning flash",
+      "purpose": "weather and atmosphere near the window and lamp",
+      "author": "BhootTrace project",
+      "licence": "original",
+      "generatedIn": [
+        "renderer3d.js",
+        "effects.js"
+      ],
+      "status": "present"
     }
   ],
   "textures": [],
