@@ -8,7 +8,7 @@
 
 > **One guest. Two signatures. Something else checked in.**
 
-An interactive horror investigation in a real-time 3D Kerala guesthouse. You sign the register, the bell stays silent, and a second guest appears who never arrived. To break the curse you work out what really happened, using real evidence from a real server.
+An interactive horror investigation in a real-time 3D haunted guesthouse. You sign the register, the bell stays silent, and a second guest appears who never arrived. To break the curse you work out what really happened, using real evidence from a real server.
 
 The ghost is a software bug. The game teaches it by making you live it.
 

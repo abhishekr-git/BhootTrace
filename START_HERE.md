@@ -15,7 +15,7 @@ These notes describe the original design concept for BhootTrace and the Python r
 
 ## Concept
 
-BhootTrace is set in a Kerala guesthouse on Halloween night. The brass bell, the guestbook and the carbon paper are the main objects. The player has one job: after a check-in goes silent, find the rule that gives every real stay exactly one key.
+BhootTrace is set in a haunted guesthouse on Halloween night. The brass bell, the guestbook and the carbon paper are the main objects. The player has one job: after a check-in goes silent, find the rule that gives every real stay exactly one key.
 
 The carbon copy is the player's reason to investigate. It is the only object on the desk that can show whether their signature reached the book. Inspecting it, or deciding not to, is the central choice.
 
