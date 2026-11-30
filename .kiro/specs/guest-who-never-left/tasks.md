@@ -913,7 +913,7 @@ The Story_Director command differs from the design's `node --test bhoottrace/tes
     - Completion checkpoint: the Static_Host URL shows the title frame in Chrome.
     - _Requirements: 49.1, 49.6, 62.1, 62.3, 62.15, 62.17_
 
-  - [-] 17.3 Run the fresh-session public check, including a cold start
+  - [x] 17.3 Run the fresh-session public check, including a cold start
     - Priority: P0 · Depends on: 17.2 · Effort: M (~10 min owner)
     - Do: `bhoottrace/browser_check/check_public.mjs <static-url> <api-url>` reusing `cdp_harness.mjs`: a fresh Chrome profile plays branch 4A and the verified Safe_Retry; the Lost_Acknowledgement is confirmed through `/api/trace` (`reply-withheld`) and `/api/verify` returns passed; `curl`-style checks of `/api/health` and an OPTIONS preflight from the static origin. Cold start: after the web service has idled 15+ minutes, open the Static_Host URL and confirm the Identity_Frame and Connection_Status appear before the backend answers. Write the result to `docs/qa/public-smoke-<date>.md`.
     - Expected result: proof the public deployment works end to end and handles the sleeping backend honestly.
