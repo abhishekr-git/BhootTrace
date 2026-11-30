@@ -1,74 +1,112 @@
-# BhootTrace 1.0 — The Midnight Guestbook
+# BhootTrace Design Notes: The Rule Behind the Ghost
 
-## The decision
+These notes describe the original design concept for BhootTrace and the Python rehearsal that proves its core rule. The full 3D game, **The Guest Who Never Left**, is built on this foundation. For setup and gameplay, start with the [README](README.md).
 
-Keep the Kerala guesthouse, the brass bell and the carbon paper. Give the player one job. After a check-in goes silent, find a rule that gives every real stay exactly one key.
+## Contents
 
-Last year's Costume Contest winner, *Seance*, made learning folklore feel like opening a haunted book. Third-place *SpookBnB* turned an ordinary dark-mode switch into a way inside its escape room. BhootTrace earns its own place when the player has a good reason to pull up the carbon copy. It is the only thing on the desk that can tell them whether their signature reached the book. [Seance](https://devpost.com/software/seance) · [SpookBnB](https://devpost.com/software/spookbnb-when-dark-mode-gets-truly-dark)
+- [Concept](#concept)
+- [The rule behind the ghost](#the-rule-behind-the-ghost)
+- [Running the rehearsal](#running-the-rehearsal)
+- [What the rehearsal verifies](#what-the-rehearsal-verifies)
+- [Original design beats](#original-design-beats)
+- [Playtest protocol](#playtest-protocol)
+- [Demo walkthrough](#demo-walkthrough)
+- [Related documents](#related-documents)
 
-## Try the rehearsal
+## Concept
 
-The companion PDF is a branching paper playtest. Tap the choices or turn to the page number shown on each button. It uses a fixed guest called Anu so a classmate can try it on a phone.
+BhootTrace is set in a Kerala guesthouse on Halloween night. The brass bell, the guestbook and the carbon paper are the main objects. The player has one job: after a check-in goes silent, find the rule that gives every real stay exactly one key.
 
-The Python rehearsal makes a fresh guestbook for each run. Unzip this kit, open its folder in Kiro and open a terminal in that folder. Start the mystery with Python 3.
-
-```sh
-python guestbook.py
-```
-
-On laptops where the Python command is named `python3`, use that command. The following command repeats the engineering checks.
-
-```sh
-python guestbook.py --verify --rounds 30
-```
-
-Only the Python standard library is needed. The program starts an HTTP server on your laptop's loopback interface. It sends real requests, writes to temporary SQLite storage and reads the evidence through a separate read-only connection. The temporary guestbook closes and is removed on exit. Each comparison opens a fresh page so a replay cannot silently erase an earlier outcome.
-
-This design rehearsal was prepared outside Kiro. Use it to define and check the behavior of the browser entry you build in Kiro. Document the Kiro work you actually do and record that version for Devpost.
-
-## What the player does
-
-| Beat | Experience | Detail to get right in the web build |
-|---|---|---|
-| Arrival | On Halloween night the last ferry has gone. The player signs for room seven. The bell stays silent. | The desk says **No confirmation**. Let the player inspect the book immediately or sign a fresh slip for the same stay. Both choices advance. |
-| The double | A player who signs afresh gets two keys with their own name. Their voice answers from behind the upstairs door. A player who inspects first sees their single signature already drying. | Both paths use actual stored records. Make the handwriting readable. Caption the voice and make lifting the carbon sheet work with one tap or the keyboard. |
-| Two silences | The clerk opens two versions of the same night. Each guest handed over K-07, each saw the identical message. The player chooses a single action for both histories before the carbon sheets open. | Shuffle which page lost the request before the write. Hold layout, wording and timing consistent across both histories so the player must reason from the evidence. |
-| The return | Tomorrow the same guest wants a second genuine stay. They choose whether to reuse yesterday's slip or take a fresh one. | The two legitimate entries can look remarkably like the original haunting. The difference is whether the guest intended one stay or two. This catches a tempting but incorrect solution of removing matching names. |
-
-The paper playtest gives Anu the line “If you’re Anu, who checked me in?” For a browser version that accepts any name, record one whisper in your own voice: “If you’re down there, who checked me in?” Put the player’s name on both key tags. Caption the whisper at the door. Let the silence sit for a beat before the second key appears. Test how soon the player starts touching the evidence.
+The carbon copy is the player's reason to investigate. It is the only object on the desk that can show whether their signature reached the book. Inspecting it, or deciding not to, is the central choice.
 
 ## The rule behind the ghost
 
-A number belongs to one intended stay. Every attempt for that stay uses the same number. A genuinely new stay gets a new number, even under the same name. The database enforces uniqueness per playthrough and slip number under concurrent requests. Keep the slip number, saved entry ID and time on the carbon sheet. Use a new page for a deliberate replay. This mirrors the use of caller-supplied request identifiers in idempotent APIs. [AWS Builders’ Library](https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/)
+> A number belongs to one intended stay.
+
+- Every attempt for that stay uses the same number.
+- A genuinely new stay gets a new number, even under the same name.
+- The database enforces uniqueness per playthrough and slip number, including under concurrent requests.
+- The slip number, saved entry ID and time are kept on the carbon sheet.
+- A deliberate replay uses a new page, so it can never overwrite earlier evidence.
+
+This mirrors the use of caller-supplied request identifiers in idempotent APIs. See the AWS Builders' Library article, [Making retries safe with idempotent APIs](https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/).
+
+In the server, this rule is a `UNIQUE (page, slip)` constraint, an HTTP 409 for a reused slip with a different guest, and a single transaction around each check-in.
+
+## Running the rehearsal
+
+`guestbook.py` is the behaviour reference for the whole project. It builds a fresh guestbook for each run, so nothing carries over between runs.
+
+**Requirements:** Python 3 and the standard library only.
+
+```sh
+python3 guestbook.py
+```
+
+On systems where the command is named `python`, use that instead. To repeat the engineering checks:
+
+```sh
+python3 guestbook.py --verify --rounds 30
+```
+
+How it works:
+
+- It starts an HTTP server on the machine's loopback interface and sends real requests.
+- It writes to temporary SQLite storage and reads the evidence through a separate read-only connection.
+- The temporary guestbook closes and is removed on exit.
+- Each comparison opens a fresh page, so a replay cannot silently erase an earlier outcome.
+
+## What the rehearsal verifies
 
 | Case | At the moment the desk falls silent | What the rehearsal checks |
 |---|---:|---|
-| Connection closes before writing | 0 saved entries | Reuse K-07 and exactly one entry is created. |
-| Connection closes after committing the write | 1 saved entry | Reuse K-07 and the same receipt and entry are returned. |
-| Same intended stay, fresh slip issued after the write | 1 saved entry | Two entries now exist. The double is visible in the independent read. |
-| Ten concurrent retries using the original slip | 0 or 1, depending on the fault | All ten responses carry the same saved receipt ID. Independent inspection finds exactly one entry. |
-| Same person, two genuine stays | A completed first stay | A new slip creates a second legitimate entry. |
+| Connection closes before writing | 0 saved entries | Reusing the slip creates exactly one entry. |
+| Connection closes after committing the write | 1 saved entry | Reusing the slip returns the same receipt and entry. |
+| Same intended stay, fresh slip issued after the write | 1 saved entry | Two entries now exist. The duplicate is visible in the independent read. |
+| Ten concurrent retries using the original slip | 0 or 1, depending on the fault | All ten responses carry the same receipt. Independent inspection finds exactly one entry. |
+| Same person, two genuine stays | A completed first stay | A new slip creates a second, legitimate entry. |
 | Same slip, different guest details | A completed first stay | The server replies with HTTP 409 and preserves the original records. |
 
-The local run passed 30 rounds of ten concurrent retries, alternating between the two fault points. All 12 combinations of the terminal story choices reached the ending. The paper version was checked for navigation. A human playtest and a deployed Kiro-built browser version remain necessary evidence for their respective judging claims.
+The "same person, two genuine stays" case matters. It looks like the haunting, but the guest meant two stays. It rules out the tempting wrong fix of deleting entries that share a name.
 
-## First prompt for Kiro IDE
+The before-write case is covered by `guestbook.py` only. The web server in `bhoottrace/server.py` supports the normal reply and the after-write fault, and rejects any other fault value. The backend tests in `bhoottrace/tests/` cover the after-write case, the fresh-slip duplicate, concurrent retries, distinct genuine stays and the 409 conflict.
 
-Start a feature spec in your own project and paste the following text. The first milestone is deliberately small enough to finish during an exam week.
+## Original design beats
 
-> Build the first playable minute of BhootTrace 1.0, a Halloween debugging mystery for beginners set at a Kerala guesthouse. I am a beginner with about two hours today. Write the acceptance criteria and give me one runnable milestone. I want one mobile-friendly screen with a name, a check-in button and a carbon-copy reveal. When the desk saves a check-in but the guest receives no confirmation, inspecting the carbon sheet must show the saved entry through a separate database read. Signing a fresh slip for that same stay should reveal a second entry. Let the user inspect first or sign again. Make the clues understandable with the sound off. Use the simplest persistent setup for this project. Show me how to run this slice in Kiro and check it using my own name. Leave the two-history challenge for the next milestone.
+The first prototype was designed around four beats. The right-hand column shows how each one appears in the current 3D game.
 
-Once that first minute works, add the second failure point and the protected retry. Create a spec for “one slip, one intended stay.” Configure a Kiro hook to run your retry and return-visit tests after edits to the relevant booking code. Keep a brief record of one real decision the spec or tests changed. One observed correction makes a better demo than a list of Kiro features. [Kiro specs](https://kiro.dev/docs/specs/) · [Kiro hooks](https://kiro.dev/docs/hooks/)
+| Beat | Design intent | In the 3D game |
+|---|---|---|
+| Arrival | The last ferry has gone. The player signs for room seven and the bell stays silent. The desk says **No confirmation**. The player can inspect the book or sign a fresh slip. Both choices advance. | Implemented. The player signs a slip and receives no confirmation, then chooses to lift the carbon paper or sign a fresh slip. |
+| The double | A player who signs afresh gets two keys with their own name. A player who inspects first sees a single signature. Both paths use actual stored records. | Implemented. The second key, the second guestbook entry and the apparition come from the real duplicate record. The investigate-first branch shows the saved entry and a labelled reconstruction. |
+| Two silences | The clerk opens two versions of the same night. Both show the identical message. The player chooses one slip rule for both histories before the carbon sheets open. | Not implemented. The game uses a separate reconstruction and a repaired replay instead. |
+| The return | The same guest returns for a second genuine stay and chooses whether to reuse yesterday's slip. | Not implemented in the game. The behaviour is covered by the backend tests. |
 
-## How five classmates can test the idea
+Design requirements that carried over:
 
-Recruit five people who have not seen the trick. Test them one at a time. Give each person the paper version or, when ready, the browser version. Record which version they played and keep the sets of results separate.
+- Handwriting and evidence must be readable.
+- Clues must be understandable with the sound off.
+- Lifting the carbon sheet must work with one tap or the keyboard.
+- Every visible clue must come from the visitor's own stored records.
 
-1. **Before play**, ask, “You’re building a canteen booking app. A student reserves lunch and the confirmation never arrives. What might have happened, and what should your app do if it tries again?” Write down the answer without feedback.
-2. **During play**, say, “Try to leave one key for every real stay.” Time how long it takes them to inspect a carbon sheet. Record the first rule they choose in the two-history scene and whether they need a hint.
-3. **After play**, ask, “A college-fest ticket request gets no reply. What outcomes are still possible? How can the app retry without losing the booking or making a second one? What changes if the same student wants another ticket?” Let them use everyday words.
+## Playtest protocol
 
-Give one point if the player says that both a save and no save are possible. Give another if they say the same booking should keep its reference when retried. Compare these two points before and after play. After play, also record whether the player says a new intended booking should have its own reference. Keep the same scoring rule for everyone.
+A short protocol for a five-person pilot. Test one person at a time, with people who have not seen the idea. Record which version each person played.
+
+1. **Before play**, ask: "You're building a canteen booking app. A student reserves lunch and the confirmation never arrives. What might have happened, and what should your app do if it tries again?" Write down the answer without feedback.
+2. **During play**, say: "Try to give every real stay exactly one key." Time how long it takes them to inspect a carbon sheet. Record the first rule they choose and whether they need a hint.
+3. **After play**, ask: "A college-fest ticket request gets no reply. What outcomes are still possible? How can the app retry without losing the booking or making a second one? What changes if the same student wants another ticket?" Let them answer in everyday words.
+
+**Scoring**, applied identically to everyone:
+
+- 1 point if the player says that both a save and no save are possible.
+- 1 point if the player says the same booking should keep its reference when retried.
+- Compare these two points before and after play.
+- After play, also record whether the player says a new intended booking needs its own reference (1 point).
+
+**Target:** four of five players explain both possible outcomes and a safe retry without coaching.
+
+**Results template.** No pilot results have been recorded yet.
 
 | Anonymous player | Version | Before /2 | After /2 | New booking /1 | Time to inspect | First rule chosen / observed friction |
 |---|---|---:|---:|---:|---:|---|
@@ -78,15 +116,31 @@ Give one point if the player says that both a save and no save are possible. Giv
 | 4 | | | | | | |
 | 5 | | | | | | |
 
-My internal polish target is four of five players explaining both possible outcomes and a safe retry without coaching. If several say “a timeout always means it saved,” let them encounter the blank page earlier. If several miss the carbon sheet, enlarge its folded corner and label the action “Lift carbon copy.” Report the actual counts and the change you made, and describe the results as a five-person pilot.
+If several players say "a timeout always means it saved," let them meet the silent bell earlier. If several miss the carbon sheet, enlarge its folded corner and label the action "Lift carbon copy." Report the actual counts and the change made, and describe the results as a five-person pilot.
 
-## A 90-second demo
+## Demo walkthrough
 
-| Time | What to show |
+A guided run of the current game takes about 100 seconds. This order shows the whole idea clearly:
+
+1. **Title and mission.** The title frame sets the premise. Enter the guesthouse and dismiss the mission card.
+2. **The warning.** Pick up the ringing telephone and read the investigator's note.
+3. **The silent bell.** Sign the registration slip. The bell does not ring and no confirmation arrives.
+4. **The choice.** Either lift the carbon paper to see the saved first entry, or sign a fresh slip.
+5. **The other guest.** The second key drops, footsteps approach and the apparition appears in the mirror. It is tied to a real second record.
+6. **The investigation.** Point to the object that created the second guest.
+7. **Bhoot Vision.** Inspect each highlighted object in turn to see the real chain: the signature was saved, its confirmation was lost, a fresh slip started a separate operation, and that created the second record.
+8. **The repair.** Choose which slip to reuse, and watch the server verify the replay.
+9. **The ending.** The ghost dissolves, the clear bell rings and dawn arrives.
+10. **The case report.** Compare the unsafe night with the repaired replay, using the real values.
+
+Keep the saved entry IDs legible on a phone-sized screen.
+
+## Related documents
+
+| Document | Contents |
 |---|---|
-| 0–12 s | Sign a name live. The desk falls silent. Sign again, and let two tagged keys slide into view. Open on the house, with narration beginning at the decision. |
-| 12–27 s | Lift the carbon paper. Point out the first saved entry and its time. The judge can see why the second signature appeared. |
-| 27–50 s | Put the two identical “No confirmation” messages side by side. Choose one slip rule for both. Open both carbon copies and show the two different starting states. |
-| 50–63 s | Ten retries return one entry. Tomorrow’s genuine return creates another. Keep the saved entry IDs legible on a phone. |
-| 63–80 s | Show the actual Kiro spec and hook result from your web project. Explain the precise project decision they helped you make. |
-| 80–90 s | Name the audience and give the real playtest result, or simply invite the judge to try their own name if no pilot has taken place. |
+| [README](README.md) | Setup, gameplay, architecture, API and tests |
+| [`docs/MASTER_DIRECTIVE.md`](docs/MASTER_DIRECTIVE.md) | Full creative and technical vision |
+| [`.kiro/specs/guest-who-never-left/`](.kiro/specs/guest-who-never-left/) | Requirements, design and task list |
+| [`docs/QA_REPORT.md`](docs/QA_REPORT.md) | Test and quality-gate results |
+| [`guestbook.py`](guestbook.py) | The rehearsal described above |
