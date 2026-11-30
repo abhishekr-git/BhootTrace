@@ -1,0 +1,1288 @@
+/* BhootTrace: the Midnight Guestbook. Reception scene stylesheet (task 11.2).
+ *
+ * One place: a guesthouse reception desk at night in the monsoon. The desk
+ * persists through every state; only the objects on it change. Layout is
+ * driven by main.desk-scene[data-state] (values are section ids).
+ *
+ * Contrast (WCAG 2 relative luminance, from the hex values below).
+ * Text pairs, all >= 4.5:1:
+ *   --ink-lamp   on --charcoal-900 (title band)              14.57:1
+ *   --brass-200  on --charcoal-900 (subtitle, toggle label)  11.23:1
+ *   --ink-lamp   on --charcoal-800 (setting line on wall)    12.19:1
+ *   --ink-lamp   on wall + lamp 22% + fog 10% (#5e5a4c)        5.55:1
+ *   --ink-lamp   on --teak-700 (silence text, captions)        8.15:1
+ *   --ink-lamp   on --teak-500 (worst grain highlight)         5.72:1
+ *   --ink-iron   on --parchment-100 / --parchment-200   12.89:1 / 10.72:1
+ *   --ink-blue   on --parchment-100 / --parchment-200   11.44:1 /  9.51:1
+ *   --brass-600  on --parchment-100 (register head, slip label) 5.14:1
+ *   --charcoal-900 on --brass-400 (buttons, toggle on)         7.12:1
+ *   --charcoal-900 on --brass-200 (hover)                     11.23:1
+ *   --parchment-100 on --brass-600 (pressed)                   5.14:1
+ *   --brass-200  on --charcoal-800 (disabled)                  9.40:1
+ * Boundary pairs (non-text), all >= 3:1:
+ *   --brass-400 button / bell fill on --teak-700                3.98:1
+ *   --brass-400 fill / toggle border on --charcoal-900 / -800   7.12:1 / 5.96:1
+ *   --ink-iron 2px button border on --parchment-100            12.89:1
+ *   --brass-600 name-field border on --parchment-100            5.14:1
+ *   --parchment-100 slip / page / note edge on --teak-700       8.31:1
+ *   --ink-blue folded-corner border on --parchment-100         11.44:1
+ *   focus ring --brass-200 3px over a 3px --charcoal-900 halo  11.23:1
+ * Decorative only (carry no information): --ruling lines 1.99:1, carbon
+ * paper on wood 1.67:1. The lamp pool on the desk top is capped at 8% so
+ * the brass-on-teak boundary stays above 3:1 (3.37:1 at its peak).
+ */
+
+:root {
+  /* Palette tokens (Approved_Palette). Alpha variants only; no other colours. */
+  --charcoal-900: #14161a;
+  --charcoal-800: #23262c;
+  --teak-700: #5b3a22;
+  --teak-500: #7a4e2c;
+  --rosewood-900: #3b2119;
+  --parchment-100: #f2e8cf;
+  --parchment-200: #e4d4ad;
+  --ruling: #b8a47c;
+  --brass-200: #e6c97f;
+  --brass-400: #c99b45;
+  --brass-600: #7d5a1e;
+  --ink-lamp: #efe6cf;
+  --ink-iron: #2b211b;
+  --ink-blue: #1d2a52;
+  --carbon: #191c2a;
+
+  /* Faces: system fonts only, nothing downloaded. */
+  --print-face: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --hand-face: "Snell Roundhand", "Segoe Script", "Bradley Hand", cursive;
+
+  /* Scene geometry. The atmosphere is fixed to the viewport, so these
+   * keep the wall, window and laterite band lined up with the desk top
+   * when the page is at rest. */
+  --gap: clamp(1rem, 2.6vw, 2.25rem);
+  --side: max(0px, calc((100% - 72rem) / 2));
+  --band-h: 7rem;            /* title band */
+  --wall-space: 15rem;       /* open wall between band and setting line */
+  --setting-h: 5.75rem;      /* setting row, includes room above the laterite */
+  --laterite-h: 3rem;
+  --desk-top: calc(var(--band-h) + var(--wall-space) + var(--setting-h));
+  --window-w: clamp(9rem, 16vw, 13.5rem);
+  --lamp-w: 4.5rem;
+  --lamp-top: calc(var(--band-h) - 2.5rem);
+  --lamp-right: max(1.5rem, calc((100% - 72rem) / 2 + 6rem));
+}
+
+@media (max-width: 899.98px) {
+  :root {
+    --band-h: 5.75rem;
+    --wall-space: 7.5rem;
+    --setting-h: 7rem;
+    --laterite-h: 2.25rem;
+    --window-w: 6rem;
+    --lamp-w: 2.5rem;
+    --lamp-top: calc(var(--band-h) - 1.75rem);
+    --lamp-right: var(--gap);
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* The hidden attribute always wins over author display rules. */
+[hidden] {
+  display: none !important;
+}
+
+html {
+  font-size: 100%; /* 1rem = 16px */
+  background: var(--charcoal-900);
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--charcoal-900);
+  color: var(--ink-lamp);
+  font-family: var(--print-face);
+  font-size: 1.0625rem;
+  line-height: 1.5;
+}
+
+p {
+  margin: 0;
+}
+
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+/* Live_Region: off-screen but still read by assistive tech. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.house {
+  position: relative;
+  min-height: 100vh;
+  overflow-x: clip;
+}
+
+/* ------------------------------------------------------------------ */
+/* Atmosphere: decorative, fixed, never interactive, never widens page */
+/* ------------------------------------------------------------------ */
+
+.atmosphere {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.atmosphere,
+.atmosphere * {
+  pointer-events: none;
+}
+
+.wall {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: calc(var(--desk-top) + 1rem);
+  background: var(--charcoal-800);
+}
+
+.laterite {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: calc(var(--laterite-h) + 1rem);
+}
+
+.window {
+  position: absolute;
+  top: calc(var(--band-h) + 1rem);
+  left: 56%;
+  width: var(--window-w);
+  aspect-ratio: 200 / 240;
+  transform: translateX(-50%);
+  overflow: hidden;
+  background: var(--charcoal-900);
+}
+
+/* Rain is 2.1x the window height and travels 246 user units (exactly six
+ * 41-unit pattern tiles), so the loop has no visible seam. */
+.window .rain {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 210%;
+  max-width: none;
+  will-change: transform;
+  animation: rain-fall 0.9s linear infinite;
+}
+
+.window .louvers {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+}
+
+.lamp {
+  position: absolute;
+  top: var(--lamp-top);
+  right: var(--lamp-right);
+  width: var(--lamp-w);
+  height: calc(var(--lamp-w) * 2.5);
+}
+
+.lamp-light {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle 38rem at calc(100% - var(--lamp-right) - var(--lamp-w) / 2)
+      calc(var(--lamp-top) + var(--lamp-w) * 1.85),
+    rgb(230 201 127 / 0.22),
+    rgb(230 201 127 / 0.09) 45%,
+    rgb(230 201 127 / 0) 100%
+  );
+  animation: lamp-breathe 6s ease-in-out infinite alternate;
+}
+
+.key-board {
+  position: absolute;
+  top: calc(var(--band-h) + 2.25rem);
+  left: max(1.5rem, calc((100% - 72rem) / 2 + 3rem));
+  width: 7rem;
+  height: auto;
+}
+
+.fog {
+  /* A low band over the laterite wainscot, just behind the desk lip and
+   * below the setting line. Worst case for the setting text, if the blurred
+   * edges of both ellipses ever reached it under the lamp's peak: wall +
+   * lamp 22% + parchment 10% + 8% (about 17% combined) gives ink-lamp at
+   * 4.67:1, still >= 4.5:1. */
+  position: absolute;
+  left: -15vw;
+  right: -15vw;
+  top: calc(var(--desk-top) - var(--laterite-h) - 0.75rem);
+  height: calc(var(--laterite-h) + 2.25rem);
+}
+
+.fog-a,
+.fog-b {
+  position: absolute;
+  display: block;
+  border-radius: 50%;
+  filter: blur(16px);
+  will-change: transform;
+  animation: fog-drift 40s ease-in-out infinite alternate;
+}
+
+/* Low fog lying on the laterite wainscot, full width. */
+.fog-a {
+  left: 0;
+  top: 0.75rem;
+  width: 70%;
+  height: calc(var(--laterite-h) + 0.75rem);
+  background: rgb(242 232 207 / 0.1);
+}
+
+.fog-b {
+  left: 38%;
+  top: 1.25rem;
+  width: 62%;
+  height: var(--laterite-h);
+  background: rgb(242 232 207 / 0.08);
+  animation-delay: -20s;
+  animation-direction: alternate-reverse;
+}
+
+/* At 900px and up the setting line ends left of the window, so the right
+ * hand fog bank can rise up the open wall below the window sill. */
+@media (min-width: 900px) {
+  .fog {
+    top: calc(var(--desk-top) - var(--laterite-h) - 3.5rem);
+    height: calc(var(--laterite-h) + 5rem);
+  }
+
+  .fog-a {
+    top: 3.5rem;
+  }
+
+  .fog-b {
+    left: 50%;
+    top: 1rem;
+    width: 52%;
+    height: calc(var(--laterite-h) + 3rem);
+  }
+}
+
+@media (max-width: 899.98px) {
+  .window {
+    left: var(--gap);
+    transform: none;
+    top: calc(var(--band-h) + 0.75rem);
+  }
+
+  .key-board {
+    display: none;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Title band                                                          */
+/* ------------------------------------------------------------------ */
+
+.identity {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "title toggle"
+    "sub   sub";
+  align-items: center;
+  column-gap: 1rem;
+  min-height: var(--band-h);
+  padding: 0.85rem calc(var(--side) + var(--gap));
+  background: var(--charcoal-900);
+  border-bottom: 1px solid rgb(201 155 69 / 0.28);
+}
+
+.identity h1 {
+  grid-area: title;
+  margin: 0;
+  color: var(--ink-lamp);
+  font-size: clamp(2rem, 1.5rem + 2.5vw, 3rem);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1.1;
+}
+
+.subtitle {
+  grid-area: sub;
+  color: var(--brass-200);
+  font-size: 1.125rem;
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.08em;
+}
+
+#sound-toggle {
+  grid-area: toggle;
+  justify-self: end;
+  width: auto;
+  min-width: 44px;
+  color: var(--brass-200);
+  background: transparent;
+  border-color: var(--brass-400);
+}
+
+#sound-toggle[aria-pressed="true"] {
+  color: var(--charcoal-900);
+  background: var(--brass-400);
+}
+
+@media (max-width: 359.98px) {
+  :root {
+    --band-h: 9rem; /* title, subtitle and toggle on three rows */
+  }
+
+  .identity {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "title"
+      "sub"
+      "toggle";
+  }
+
+  #sound-toggle {
+    justify-self: start;
+    margin-top: 0.5rem;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* The desk                                                            */
+/* ------------------------------------------------------------------ */
+
+.desk-scene {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  column-gap: var(--gap);
+  row-gap: 0;
+  padding-top: var(--wall-space);
+  padding-bottom: 2.5rem;
+}
+
+/* Every grid item paints above the desk surface (::before, z-index 0).
+ * #arrival is display: contents, so its children are listed directly. */
+.desk-scene > *,
+#arrival > * {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+}
+
+/* Desk top: teak, with lamp pool (radial, capped at 8%) and grain. */
+.desk-scene::before {
+  content: "";
+  grid-column: 1 / -1;
+  grid-row: lip-start / foot-end;
+  z-index: 0;
+  background:
+    radial-gradient(
+      ellipse 42% 120% at calc(100% - var(--lamp-right) - var(--lamp-w) / 2) 0%,
+      rgb(230 201 127 / 0.08),
+      rgb(230 201 127 / 0) 100%
+    ),
+    repeating-linear-gradient(
+      178.6deg,
+      rgb(59 33 25 / 0) 0 9px,
+      rgb(59 33 25 / 0.3) 9px 10px,
+      rgb(59 33 25 / 0) 10px 23px,
+      rgb(59 33 25 / 0.2) 23px 25px,
+      rgb(59 33 25 / 0) 25px 41px
+    ),
+    repeating-linear-gradient(
+      181.2deg,
+      rgb(59 33 25 / 0) 0 15px,
+      rgb(59 33 25 / 0.22) 15px 16px,
+      rgb(59 33 25 / 0) 16px 57px
+    ),
+    var(--teak-700);
+  border-top: 2px solid var(--rosewood-900);
+  pointer-events: none;
+}
+
+/* Rosewood front edge with teak highlight grain. Nothing sits on it. */
+.desk-scene::after {
+  content: "";
+  grid-area: edge;
+  z-index: 0;
+  background:
+    repeating-linear-gradient(
+      179.2deg,
+      rgb(122 78 44 / 0) 0 5px,
+      rgb(122 78 44 / 0.42) 5px 6px,
+      rgb(122 78 44 / 0) 6px 14px,
+      rgb(122 78 44 / 0.25) 14px 15px,
+      rgb(122 78 44 / 0) 15px 22px
+    ),
+    var(--rosewood-900);
+  border-top: 3px solid rgb(20 22 26 / 0.55);
+  box-shadow: 0 1.25rem 1.75rem -1rem rgb(20 22 26 / 0.8);
+  pointer-events: none;
+}
+
+/* Arrival's children join the desk grid directly. */
+#arrival {
+  display: contents;
+}
+
+#setting {
+  grid-area: setting;
+  align-self: end;
+  padding: 0.5rem 0 calc(var(--laterite-h) + 0.5rem);
+  color: var(--ink-lamp);
+  font-size: 1.1875rem;
+  font-style: italic;
+  overflow-wrap: anywhere;
+}
+
+.guestbook {
+  grid-area: book;
+}
+
+.slip {
+  grid-area: slip;
+}
+
+.bell-station {
+  grid-area: bell;
+}
+
+.desk-props {
+  display: none;
+}
+
+.desk-scene[data-state="carbon"] .desk-props,
+.desk-scene[data-state="read-failure"] .desk-props,
+.desk-scene[data-state="http-error"] .desk-props,
+.desk-scene[data-state="keys"] .desk-props {
+  display: flex;
+}
+
+/* At least 900px: book on the left, slip and bell on the right. */
+@media (min-width: 900px) {
+  .desk-scene {
+    /* Fixed bell column, so the guestbook keeps its width in every state. */
+    grid-template-columns: var(--side) minmax(0, 1.15fr) minmax(0, 1fr) 11rem var(--side);
+    grid-template-rows: minmax(var(--setting-h), auto) 1.75rem auto 1fr 2.25rem 2.75rem;
+    grid-template-areas:
+      ".    setting setting setting ."
+      "lip  lip     lip     lip     lip"
+      ".    book    slip    bell    ."
+      ".    book    check   .       ."
+      "foot foot    foot    foot    foot"
+      "edge edge    edge    edge    edge";
+  }
+
+  /* The bell stands beside the slip and Check in sits beneath it (13.22),
+   * so the station's two controls join the desk grid directly. */
+  /* Prefixed with .desk-scene to outrank the base rules further down. */
+  .desk-scene .bell-station {
+    display: contents;
+  }
+
+  .desk-scene .bell-station > * {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* The bell stands on the desk level with the foot of the slip. */
+  .desk-scene .bell-button {
+    grid-area: bell;
+    align-self: end;
+    flex-direction: column;
+    gap: 0.6rem;
+    text-align: center;
+  }
+
+  .desk-scene .bell-button svg,
+  .desk-scene .desk-props svg {
+    width: 96px;
+    height: 80px;
+  }
+
+  .desk-scene .bell-button .control-caption {
+    max-width: 10.5rem;
+  }
+
+  .desk-scene #check-in {
+    grid-area: check;
+    align-self: start;
+    justify-self: start;
+    min-width: 12rem;
+    margin-top: 1.5rem;
+  }
+
+  /* Sections other than Arrival live in the right-hand desk area. */
+  #silence {
+    grid-column: 3 / 5;
+    grid-row: 3 / span 2;
+    align-self: start;
+  }
+
+  #read-failure,
+  #http-error,
+  #keys {
+    grid-column: 3 / 5;
+    grid-row: 3;
+    align-self: start;
+  }
+
+  .desk-props {
+    grid-column: 3 / 5;
+    grid-row: 4;
+    margin-top: 1.75rem;
+  }
+
+  /* Carbon state: the register opens out into a two-page spread across the
+   * left and middle columns, and the still bell stands to its right. The
+   * width changes in the same instant the right-hand panel is swapped and
+   * the paper starts to peel, so it reads as the book being opened, not as a
+   * jump; it is not animated (animations change only transform/opacity). */
+  .desk-scene[data-state="carbon"] .guestbook {
+    grid-column: 2 / 4;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .desk-scene[data-state="carbon"] .guestbook-verso {
+    display: block;
+  }
+
+  .desk-scene[data-state="carbon"] .desk-props {
+    grid-column: 4;
+    grid-row: 3 / span 2;
+    align-self: center;
+    margin-top: 0;
+  }
+}
+
+/* Below 900px: one column in story order. */
+@media (max-width: 899.98px) {
+  .desk-scene {
+    grid-template-columns: 0 minmax(0, 1fr) 0;
+    grid-template-rows: minmax(var(--setting-h), auto) 1.25rem auto auto auto 1.75rem 2rem;
+    grid-template-areas:
+      ".    setting ."
+      "lip  lip     lip"
+      ".    book    ."
+      ".    slip    ."
+      ".    bell    ."
+      "foot foot    foot"
+      "edge edge    edge";
+  }
+
+  /* Silence, read failure, HTTP error and keys come before the book. */
+  .desk-scene[data-state="silence"],
+  .desk-scene[data-state="read-failure"],
+  .desk-scene[data-state="http-error"],
+  .desk-scene[data-state="keys"] {
+    grid-template-areas:
+      ".    setting ."
+      "lip  lip     lip"
+      ".    panel   ."
+      ".    book    ."
+      ".    props   ."
+      "foot foot    foot"
+      "edge edge    edge";
+  }
+
+  .desk-scene[data-state="carbon"] {
+    grid-template-rows: minmax(var(--setting-h), auto) 1.25rem auto auto 1.75rem 2rem;
+    grid-template-areas:
+      ".    setting ."
+      "lip  lip     lip"
+      ".    book    ."
+      ".    props   ."
+      "foot foot    foot"
+      "edge edge    edge";
+  }
+
+  #silence,
+  #read-failure,
+  #http-error,
+  #keys {
+    grid-area: panel;
+    order: -1;
+  }
+
+  .desk-props {
+    grid-area: props;
+    margin-top: 1.5rem;
+  }
+
+  .desk-scene[data-state="silence"] .guestbook,
+  .desk-scene[data-state="read-failure"] .guestbook,
+  .desk-scene[data-state="http-error"] .guestbook,
+  .desk-scene[data-state="keys"] .guestbook {
+    margin-top: 1.75rem;
+  }
+
+  .slip {
+    margin-top: 2rem;
+  }
+
+  .bell-station {
+    margin-top: 1.75rem;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Controls                                                            */
+/* ------------------------------------------------------------------ */
+
+button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  margin: 0;
+  padding: 0.55rem 1.25rem;
+  font-family: var(--print-face);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  line-height: 1.3;
+  text-align: center;
+  color: var(--charcoal-900);
+  background: var(--brass-400);
+  border: 2px solid var(--ink-iron);
+  border-radius: 2px;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+  transition: background-color 120ms ease-out, color 120ms ease-out;
+}
+
+button:hover:not(:disabled) {
+  color: var(--charcoal-900);
+  background: var(--brass-200);
+}
+
+button:active:not(:disabled) {
+  color: var(--parchment-100);
+  background: var(--brass-600);
+  transform: translateY(1px);
+}
+
+button:disabled {
+  color: var(--brass-200);
+  background: var(--charcoal-800);
+  cursor: not-allowed;
+}
+
+/* One focus ring for every control: brass ring over a charcoal halo, so it
+ * shows on wood, paper and charcoal alike. */
+:focus-visible {
+  outline: 3px solid var(--brass-200);
+  outline-offset: 3px;
+  box-shadow: 0 0 0 3px var(--charcoal-900);
+}
+
+/* ------------------------------------------------------------------ */
+/* Check_In_Slip                                                       */
+/* ------------------------------------------------------------------ */
+
+.slip {
+  align-self: start;
+  padding: 0.25rem 1.25rem 1.35rem;
+  color: var(--ink-iron);
+  background: var(--parchment-100);
+  transform: rotate(-1.4deg);
+  transform-origin: 30% 50%;
+  box-shadow: 0 0.5rem 0.9rem -0.6rem rgb(20 22 26 / 0.75);
+}
+
+.slip-perforation {
+  width: calc(100% + 2.5rem);
+  max-width: none;
+  height: 8px;
+  margin: 0 -1.25rem 0.6rem;
+}
+
+.slip-label {
+  color: var(--brass-600);
+  font-size: 1.0625rem;
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.06em;
+  border-bottom: 1px solid var(--ruling);
+  padding-bottom: 0.25rem;
+  margin-bottom: 0.9rem;
+}
+
+.signature-line label {
+  display: block;
+  margin-bottom: 0.2rem;
+  color: var(--ink-iron);
+  font-size: 1.0625rem;
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.06em;
+}
+
+#guest-name {
+  display: block;
+  width: 100%;
+  min-height: 48px;
+  padding: 0.35rem 0.6rem 0.25rem;
+  font-family: var(--hand-face);
+  font-size: 1.375rem;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--ink-blue);
+  background: var(--parchment-100);
+  border: 1px solid rgb(125 90 30 / 0.55);
+  border-bottom: 2px solid var(--brass-600);
+  border-radius: 0;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+#guest-name:hover {
+  background: var(--parchment-200);
+}
+
+#guest-name:focus {
+  cursor: text;
+}
+
+#guest-name:active {
+  border-color: var(--ink-blue);
+}
+
+/* ------------------------------------------------------------------ */
+/* Brass_Bell and Check in                                             */
+/* ------------------------------------------------------------------ */
+
+.bell-station {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.5rem;
+}
+
+.bell-button {
+  flex: 0 1 auto;
+  gap: 0.75rem;
+  padding: 0.35rem 0.5rem;
+  color: var(--ink-lamp);
+  background: transparent;
+  border: 0;
+  text-align: left;
+}
+
+.bell-button svg {
+  flex: none;
+  width: 72px;
+  height: 60px;
+  overflow: visible;
+  transition: transform 120ms ease-out;
+}
+
+/* Soft contact shadow where the bell base meets the desk (no glow). */
+.bell-shadow {
+  filter: blur(1.5px);
+}
+
+.bell-button:hover:not(:disabled) {
+  color: var(--ink-lamp);
+  background: transparent;
+}
+
+.bell-button:hover:not(:disabled) svg {
+  transform: translateY(-1px);
+}
+
+/* Hover brightens the plunger cap to brass-200. */
+.bell-button:hover:not(:disabled) .bell-plunger {
+  --brass-400: var(--brass-200);
+}
+
+.bell-button:hover:not(:disabled) .control-caption {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.bell-button:active:not(:disabled) {
+  color: var(--ink-lamp);
+  background: transparent;
+  transform: none;
+}
+
+.bell-button:active:not(:disabled) svg {
+  transform: translateY(1px);
+}
+
+.bell-button:disabled {
+  color: var(--brass-200);
+  background: transparent;
+}
+
+.control-caption {
+  max-width: 10rem;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.06em;
+  line-height: 1.25;
+}
+
+/* The press moves only the plunger. Nothing vibrates, swings or rings. */
+.bell-plunger {
+  transform-box: fill-box;
+}
+
+.bell-button.is-pressed .bell-plunger {
+  animation: plunger 180ms ease-out;
+  transform-box: fill-box;
+}
+
+#check-in {
+  flex: 1 1 10rem;
+}
+
+/* ------------------------------------------------------------------ */
+/* Guestbook: bound register page                                      */
+/* ------------------------------------------------------------------ */
+
+.guestbook {
+  align-self: start;
+  padding: 0.45rem 0.45rem 0.45rem 0.6rem;
+  background: var(--rosewood-900);
+  border-radius: 3px;
+  box-shadow: 0 0.9rem 1.4rem -0.9rem rgb(20 22 26 / 0.85);
+}
+
+.guestbook-page {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  grid-template-areas:
+    "head"
+    "sheet";
+  padding: 0.9rem 1rem 1.1rem 2.1rem;
+  color: var(--ink-iron);
+  background: var(--parchment-100);
+  border-radius: 1px 2px 2px 1px;
+  perspective: 1200px;
+  /* Stacked page edges below the top page, then a soft curl shadow. */
+  box-shadow:
+    0 2px 0 var(--parchment-200),
+    0 4px 0 var(--ruling),
+    0 5px 0 var(--parchment-200),
+    0 0.8rem 0.9rem -0.7rem rgb(20 22 26 / 0.6);
+}
+
+/* Left-hand page of the spread: ruling only, with a gutter shadow. */
+.guestbook-verso {
+  display: none;
+  position: relative;
+  min-width: 0;
+  background: var(--parchment-100);
+  border-radius: 2px 1px 1px 2px;
+  box-shadow:
+    inset -0.9rem 0 0.8rem -0.8rem rgb(20 22 26 / 0.45),
+    0 2px 0 var(--parchment-200),
+    0 4px 0 var(--ruling),
+    0 5px 0 var(--parchment-200);
+}
+
+.guestbook-verso svg {
+  position: absolute;
+  top: 3.1rem;
+  left: 1rem;
+  right: 1.1rem;
+  bottom: 1.6rem;
+  width: auto;
+  height: auto;
+}
+
+.spine {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1.1rem;
+  height: 100%;
+}
+
+.register-head {
+  grid-area: head;
+  margin-bottom: 0.4rem;
+  color: var(--brass-600);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.06em;
+}
+
+.ruling {
+  grid-area: sheet;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 15rem;
+}
+
+#carbon {
+  grid-area: sheet;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  min-width: 0;
+  padding-bottom: 0.5rem;
+}
+
+/* Peel shadow: a solid strip that fades in and out with the peel. */
+.guestbook-page::after {
+  content: "";
+  grid-area: sheet;
+  align-self: start;
+  z-index: 3;
+  height: 2.75rem;
+  margin: 0.5rem 0.5rem 0;
+  background: rgb(20 22 26 / 0.25);
+  filter: blur(8px);
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* A sheet of carbon slipped under the register's top leaf: a little smaller
+ * than the ruled area, set slightly askew, with two ruled lines of the page
+ * still showing above it. The tilt uses the separate rotate property, so the
+ * peel's transform keyframes compose with it. */
+.carbon-paper {
+  grid-area: sheet;
+  z-index: 4;
+  position: relative;
+  margin: 2.6rem 1.1rem 1rem 0.5rem;
+  rotate: -1.1deg;
+  transform-origin: 50% 0;
+  pointer-events: none;
+}
+
+.carbon-paper svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  filter: drop-shadow(0 2px 2px rgb(20 22 26 / 0.45));
+}
+
+/* Carbon_Sheet contents: rows sit where the signature was written. */
+.carbon-sheet {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 0.5rem 0.25rem 0 12%;
+}
+
+.folded-corner {
+  position: relative;
+  align-self: flex-end;
+  padding: 0.5rem 2rem 0.5rem 1rem;
+  color: var(--ink-iron);
+  background: var(--parchment-200);
+  border: 2px solid var(--ink-blue);
+  border-radius: 0 0 0 0.9rem;
+}
+
+/* Dog-ear: a drawn triangle in the button's top-right corner. */
+.folded-corner::after {
+  content: "";
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  width: 0;
+  height: 0;
+  border-style: solid;
+  border-width: 0 1.1rem 1.1rem 0;
+  border-color: transparent var(--parchment-100) var(--ink-blue) transparent;
+}
+
+#carbon-rows {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Each row is three handwritten lines. Tokens never break inside
+ * ("2026-11-28" and "22:34:30.005+00:00" stay whole); lines wrap only at
+ * the spaces between tokens. */
+.carbon-row {
+  display: block;
+  padding: 0.35rem 0 0.5rem;
+  font-family: var(--hand-face);
+  font-size: 1.375rem;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--ink-blue);
+  border-bottom: 1px solid rgb(29 42 82 / 0.35);
+}
+
+.carbon-row > div {
+  min-width: 0;
+}
+
+.row-ref span,
+.row-saved span {
+  white-space: nowrap;
+}
+
+.row-sep {
+  padding: 0 0.15em;
+}
+
+.row-guest {
+  font-size: 1.875rem;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+/* On the narrowest phones a token may break rather than leave the page. */
+@media (max-width: 359.98px) {
+  .row-ref span,
+  .row-saved span {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
+.carbon-row:last-child {
+  border-bottom: 0;
+}
+
+/* "Blank carbon paper" is not a signature: italic print, not script. */
+p.carbon-row {
+  display: block;
+  font-family: var(--print-face);
+  font-size: 1.0625rem;
+  font-weight: 400;
+  font-style: italic;
+  color: var(--ink-iron);
+}
+
+#continue {
+  align-self: flex-start;
+  margin-left: 12%;
+}
+
+#explanation {
+  margin-left: 12%;
+  color: var(--ink-iron);
+  overflow-wrap: anywhere;
+}
+
+/* Carbon_Reveal: the paper peels up from its bottom edge (<= 1.2 s). */
+@keyframes carbon-peel {
+  0%   { transform: rotateX(0deg);                   opacity: 1; }
+  20%  { transform: rotateX(14deg) translateY(-2px); opacity: 1; }
+  70%  { transform: rotateX(80deg) translateY(-6px); opacity: 1; }
+  100% { transform: rotateX(96deg) translateY(-8px); opacity: 0; }
+}
+
+@keyframes rows-in {
+  0%, 35% { opacity: 0; }
+  100%    { opacity: 1; }
+}
+
+@keyframes peel-shadow {
+  0%   { opacity: 0; }
+  35%  { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+.is-revealing .carbon-paper {
+  animation: carbon-peel 1000ms cubic-bezier(.3, .6, .2, 1) forwards;
+}
+
+.is-revealing #carbon-rows {
+  animation: rows-in 1000ms ease-out both;
+}
+
+.is-revealing .guestbook-page::after {
+  animation: peel-shadow 1000ms ease-out both;
+}
+
+.is-lifted .carbon-paper {
+  transform: rotateX(96deg);
+  opacity: 0;
+  visibility: hidden;
+}
+
+/* ------------------------------------------------------------------ */
+/* Silence                                                             */
+/* ------------------------------------------------------------------ */
+
+#silence {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  color: var(--ink-lamp);
+}
+
+.bell--still {
+  width: 72px;
+  height: 60px;
+}
+
+.caption {
+  font-style: italic;
+  color: var(--ink-lamp);
+}
+
+#silence-text {
+  font-size: 1.1875rem;
+  color: var(--ink-lamp);
+  overflow-wrap: anywhere;
+}
+
+/* The two Silence choices: identical size, colour and weight, stacked, so
+ * neither is hinted as the right move (5.4, 5.6). Never style #lift-carbon
+ * or #fresh-slip individually. */
+.choice {
+  width: 100%;
+}
+
+/* ------------------------------------------------------------------ */
+/* Desk notes: torn paper for read failure and HTTP error              */
+/* ------------------------------------------------------------------ */
+
+.desk-note {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.9rem;
+  padding: 1.5rem 1.25rem 1.25rem;
+  color: var(--ink-iron);
+  background: var(--parchment-100);
+  transform: rotate(0.9deg);
+  overflow-wrap: anywhere;
+  clip-path: polygon(
+    0 7px, 4% 2px, 9% 8px, 15% 1px, 22% 6px, 30% 3px, 37% 9px, 45% 2px,
+    53% 7px, 60% 1px, 68% 8px, 75% 3px, 83% 7px, 90% 2px, 96% 6px, 100% 3px,
+    100% 100%, 0 100%
+  );
+}
+
+.desk-note p {
+  max-width: 100%;
+}
+
+/* ------------------------------------------------------------------ */
+/* Desk props and keys                                                 */
+/* ------------------------------------------------------------------ */
+
+.desk-props {
+  justify-content: center;
+  align-items: center;
+}
+
+.desk-props svg {
+  width: 72px;
+  height: 60px;
+}
+
+#keys {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.9rem;
+  color: var(--ink-lamp);
+}
+
+#key-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  width: 100%;
+}
+
+.key {
+  padding: 0.6rem 1rem;
+  border: 2px solid var(--brass-400);
+  color: var(--ink-lamp);
+  overflow-wrap: anywhere;
+}
+
+#whisper {
+  font-style: italic;
+}
+
+/* ------------------------------------------------------------------ */
+/* Atmosphere and bell keyframes (transform and opacity only)          */
+/* ------------------------------------------------------------------ */
+
+@keyframes rain-fall {
+  from { transform: translateY(-51.25%); }
+  to   { transform: translateY(0); }
+}
+
+@keyframes fog-drift {
+  from { transform: translateX(-6vw); }
+  to   { transform: translateX(6vw); }
+}
+
+@keyframes lamp-breathe {
+  from { opacity: 0.9; }
+  to   { opacity: 1; }
+}
+
+@keyframes plunger {
+  0%   { transform: translateY(0); }
+  40%  { transform: translateY(4px); }
+  100% { transform: translateY(0); }
+}
+
+/* Reduced motion: everything holds still. Rain and fog stay as still
+ * images; scene.js adds .is-lifted directly instead of .is-revealing. */
+@media (prefers-reduced-motion: reduce) {
+  .window .rain,
+  .fog-a,
+  .fog-b,
+  .lamp-light,
+  .bell-plunger,
+  .bell-button.is-pressed .bell-plunger,
+  .carbon-paper,
+  .is-revealing .carbon-paper,
+  .is-revealing #carbon-rows,
+  .is-revealing .guestbook-page::after {
+    animation: none;
+  }
+
+  button,
+  .bell-button svg {
+    transition: none;
+  }
+}

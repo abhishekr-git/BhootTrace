@@ -1,0 +1,28 @@
+.venv/
+bhoottrace/bhoottrace.sqlite
+bhoottrace/bhoottrace.sqlite-wal
+bhoottrace/bhoottrace.sqlite-shm
+.hypothesis/
+checkpoints/
+
+# Python and test caches
+__pycache__/
+*.pyc
+**/.hypothesis/
+
+# Any local SQLite database and its WAL/SHM files
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+
+# Secrets and local environment
+.env
+.env.*
+
+# OS, tooling and logs
+.DS_Store
+node_modules/
+*.log
+
+# Static build output (task 17.1, deploy/build_static.sh)
+/public/

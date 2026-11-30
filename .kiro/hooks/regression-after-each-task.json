@@ -1,0 +1,15 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Regression after each task",
+      "trigger": "PostTaskExec",
+      "description": "After each spec task finishes, runs the backend unittest suite and the Story_Director node:test suite and shows both summaries. Requirements 50.2, 50.8.",
+      "action": {
+        "type": "command",
+        "command": "(cd bhoottrace && ../.venv/bin/python -m unittest discover -s tests 2>&1 | tail -5); node --test 'bhoottrace/tests_js/*.test.mjs' 2>&1 | tail -8",
+        "timeout": 300
+      }
+    }
+  ]
+}

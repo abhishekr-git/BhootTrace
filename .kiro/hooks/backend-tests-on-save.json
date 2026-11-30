@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Backend tests on save",
+      "trigger": "PostFileSave",
+      "description": "Runs the Desk_Server unittest suite (including Hypothesis property tests) after any Python file under bhoottrace/ is saved and shows the pass/fail summary. Requirements 50.2, 50.8.",
+      "matcher": "bhoottrace/.*\\.py$",
+      "action": {
+        "type": "command",
+        "command": "cd bhoottrace && ../.venv/bin/python -m unittest discover -s tests 2>&1 | tail -15",
+        "timeout": 180
+      }
+    }
+  ]
+}

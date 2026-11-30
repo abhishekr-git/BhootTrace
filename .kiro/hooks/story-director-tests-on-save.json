@@ -1,0 +1,16 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "Story director tests on save",
+      "trigger": "PostFileSave",
+      "description": "Runs the Story_Director node:test suite after a JavaScript file under bhoottrace/static/ or a test module under bhoottrace/tests_js/ is saved and shows the pass/fail counts. Requirements 50.2, 50.8.",
+      "matcher": "bhoottrace/(static/.*\\.js|tests_js/.*\\.mjs)$",
+      "action": {
+        "type": "command",
+        "command": "node --test 'bhoottrace/tests_js/*.test.mjs' 2>&1 | tail -15",
+        "timeout": 120
+      }
+    }
+  ]
+}

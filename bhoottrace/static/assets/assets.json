@@ -1,0 +1,102 @@
+{
+  "schema": 1,
+  "about": "Machine-readable Asset_Manifest (see ASSET_MANIFEST.md). Lists only files present in the repository and procedural assets generated in code. File paths are relative to bhoottrace/static/ and are served under /static/.",
+  "libraries": [
+    {
+      "id": "three",
+      "name": "Three.js r187",
+      "version": "0.187.0",
+      "purpose": "3D engine: WebGL renderer, scene graph, PBR materials",
+      "source": "https://registry.npmjs.org/three/-/three-0.187.0.tgz",
+      "homepage": "https://threejs.org/",
+      "author": "three.js authors",
+      "licence": "MIT",
+      "attribution": "Three.js, Copyright © 2010-2026 three.js authors, MIT License.",
+      "licenceFile": "vendor/three/LICENSE",
+      "files": [
+        {
+          "path": "vendor/three/three.module.js",
+          "bytes": 658900,
+          "sha256": "104f56145899722094556490d787aae0617cc2fc3382f31df02d724ea1aee341"
+        },
+        {
+          "path": "vendor/three/three.core.js",
+          "bytes": 1474799,
+          "sha256": "613e370f76638fdef83926642bf256dc9615684922de1ce1f63a8583e5d78578"
+        },
+        {
+          "path": "vendor/three/LICENSE",
+          "bytes": 1081,
+          "sha256": "8b378ebe60e2fe500158cb0ac71cb5e8b7d92953c2abcc63a0eb90499653b5bc"
+        }
+      ],
+      "integrity": {
+        "registry": "https://registry.npmjs.org/three/0.187.0",
+        "shasum": "face29ee2de9bcc31a1b573a76f224e35e0b2894",
+        "integrity": "sha512-Qiu7R+Cmh8CstZsY1uJOSWnVlfo7ZtNLV7mF8Jltk3LB3AtDu9cRZlcnRKkAk8Y4z6KKw35z7Y7Urd7jWY8etA==",
+        "tarballSha256": "ff540832ded0cfe919764d24a3d88f3e2a05f23303f876423e4f893841e90728",
+        "verified": "2026-11-29"
+      },
+      "modifications": "none (copied byte for byte from package/build/ and package/LICENSE)",
+      "optimisation": "two ES module files only, no examples/addons; 2.13 MB raw, about 0.42 MB gzip"
+    }
+  ],
+  "procedural": [
+    {
+      "id": "room-geometry",
+      "name": "Room geometry",
+      "purpose": "room shell, desk, window, key rack, clock, chair, lantern, mirror, oil lamp",
+      "author": "BhootTrace project",
+      "licence": "original",
+      "generatedIn": ["geometry/room.js"],
+      "status": "to create (task 8.3)"
+    },
+    {
+      "id": "hero-geometry",
+      "name": "Hero_Object geometry",
+      "purpose": "telephone, guestbook, slips, carbon, pen, bell, lens, Room_Token key",
+      "author": "BhootTrace project",
+      "licence": "original",
+      "generatedIn": ["geometry/hero.js", "renderer3d.js"],
+      "status": "to create (tasks 8.4, 8.5)"
+    },
+    {
+      "id": "canvas-textures",
+      "name": "Wood, floor, plaster, brass, paper, carbon, leather, glass, mirror, lacquer and ink textures",
+      "purpose": "colour map plus roughness/AO/metalness data map and normal map for each PBR material",
+      "author": "BhootTrace project",
+      "licence": "original",
+      "generatedIn": ["geometry/texture-gen.js", "geometry/textures.js", "geometry/materials.js"],
+      "status": "present"
+    },
+    {
+      "id": "contact-shadow",
+      "name": "Contact-shadow blob",
+      "purpose": "soft grounding shadow under each object",
+      "author": "BhootTrace project",
+      "licence": "original",
+      "generatedIn": ["geometry/texture-gen.js", "geometry/textures.js"],
+      "status": "present"
+    },
+    {
+      "id": "rain-dust-sprites",
+      "name": "Rain and dust sprites",
+      "purpose": "rain streaks and motes near lights",
+      "author": "BhootTrace project",
+      "licence": "original",
+      "generatedIn": ["atmosphere.js"],
+      "status": "to create (task 13.2, optional P1)"
+    },
+    {
+      "id": "procedural-sfx",
+      "name": "Procedural SFX",
+      "purpose": "rain, bell, footsteps, telephone, lens, paper and pen sounds",
+      "author": "BhootTrace project",
+      "licence": "original",
+      "generatedIn": ["sound.js", "audio-director.js"],
+      "status": "sound.js present; audio-director.js to create (task 10.4)"
+    }
+  ],
+  "textures": [],
+  "voice": {}
+}

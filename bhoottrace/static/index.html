@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#05060a">
+  <title>BhootTrace — The Guest Who Never Left</title>
+  <!-- Empty icon: stops the browser requesting /favicon.ico -->
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/static/scene3d.css">
+</head>
+<body data-phase="identity">
+  <!--
+    BhootTrace 1.0, "The Guest Who Never Left": the 3D shell (task 8.1).
+
+    The Identity_Frame (T-01, T-02, T-03 over the CSS backdrop) and T-04 come from
+    this document and scene3d.css alone, before any script runs (Requirement 38.6).
+    Script_Line text is copied character for character from story-data.js
+    SCRIPT_LINES; data-script-line names the line.
+
+    body[data-phase]   "identity" (default): backdrop shown behind the titles
+                       "room"     first 3D frame drawn: backdrop fades out (<= 1 s),
+                                  titles stay (Requirement 38.9; set by bootstrap.js)
+                       "play"     after T-04: Identity_Frame hidden
+                       "fallback" Fallback_Scene mounted: canvas and backdrop hidden
+
+    Element ids that later modules bind to:
+      #live                 polite live region (role=status); the announcer of ui-helpers.js
+      #scene                the WebGL <canvas>, aria-hidden; the Accessible_Layer carries every action
+      #backdrop             aria-hidden CSS/SVG night backdrop, pointer-events none
+      #connection-status    Connection_Status, a real system status (role=status, data-state
+                            "connecting" | "failed" | "ready"; "ready" or [hidden] hides it)
+        #connection-text    its plain text; #connection-retry the 90 s retry (hidden)
+      #identity-frame       T-01 #title, T-02 #title-sub, T-03 #tagline,
+                            T-04 #enter (disabled until bootstrap.js enables it),
+                            #enter-cue in-world loading cue (hidden by CSS once #enter is enabled)
+      #name-field           optional guest name: #guest-name-input (value "Kiro"),
+                            #guest-name-note (saved on the demo server)
+      #guide                #objective, #hint (Guide)
+      #captions, #subtitles Captions and Subtitles (empty containers collapse)
+      #accessible-layer     one HTML button per available interaction (Accessible_Layer)
+      #case-report          Case_Report (hidden until CASE_COMPLETE)
+      #fallback-root        mount point for <template id="fallback-desk">;
+                            #fallback-label is the Fallback_Scene label (Requirement 41.2)
+      #controls             persistent settings (Requirement 25.6, 36.2, 38.1, 11.2):
+                            #set-sound (switch, on), #set-volume (0-100, 80),
+                            #set-subtitles (switch, on), #set-reduced-effects (switch, off),
+                            #set-graphics (LOW | BALANCED | HIGH, BALANCED),
+                            #tech-info (<details>) > #tech-info-toggle, #tech-info-text
+  -->
+  <div id="live" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <canvas id="scene" aria-hidden="true"></canvas>
+
+  <div id="backdrop" class="backdrop" aria-hidden="true">
+    <div class="sky"></div>
+    <div class="clouds"></div>
+    <div class="stage">
+      <svg class="silhouette" viewBox="0 0 1600 900" preserveAspectRatio="none" focusable="false">
+        <defs>
+          <linearGradient id="bd-window" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#ffd59a"/>
+            <stop offset="0.55" stop-color="#e48f3e"/>
+            <stop offset="1" stop-color="#8f461a"/>
+          </linearGradient>
+          <radialGradient id="bd-lantern" cx="0.5" cy="0.55" r="0.6">
+            <stop offset="0" stop-color="#ffc36e"/>
+            <stop offset="0.6" stop-color="#d9641c"/>
+            <stop offset="1" stop-color="#6e2a0c"/>
+          </radialGradient>
+          <radialGradient id="bd-reflect" cx="0.5" cy="0.35" r="0.5">
+            <stop offset="0" stop-color="#ffae5c" stop-opacity="0.34"/>
+            <stop offset="1" stop-color="#ffae5c" stop-opacity="0"/>
+          </radialGradient>
+          <linearGradient id="bd-ground" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#0a0d13"/>
+            <stop offset="1" stop-color="#030405"/>
+          </linearGradient>
+        </defs>
+
+        <!-- Far treeline -->
+        <path fill="#0a0e15" d="M0 706 C40 684 70 668 104 676 C130 650 170 646 196 668 C222 656 250 660 270 676 C300 662 330 664 352 684
+                 L560 690 C600 680 640 684 690 690 L1320 690 C1350 664 1384 656 1410 672 C1436 650 1474 648 1500 668
+                 C1530 656 1566 662 1600 680 V900 H0 Z"/>
+
+        <!-- Coconut palms -->
+        <g fill="#05070a">
+          <path d="M402 792 C398 700 410 600 440 520 C452 488 466 462 480 444 L487 448 C473 468 461 494 451 524 C425 604 415 700 417 792 Z"/>
+          <path d="M483 444 C440 420 398 424 356 448 C398 434 440 434 484 448 Z"/>
+          <path d="M483 444 C452 400 420 378 378 376 C420 392 452 412 484 448 Z"/>
+          <path d="M483 444 C500 402 532 380 574 376 C536 394 508 414 486 448 Z"/>
+          <path d="M483 444 C530 432 572 442 604 474 C568 454 530 446 486 448 Z"/>
+          <path d="M483 444 C470 472 450 502 428 524 C452 498 470 472 486 448 Z"/>
+          <path d="M483 444 C500 472 520 498 542 514 C516 494 498 470 482 448 Z"/>
+
+          <path d="M1508 796 C1512 700 1500 600 1472 520 C1462 490 1450 466 1436 448 L1430 452 C1444 472 1454 496 1462 524 C1488 604 1498 700 1494 796 Z"/>
+          <path d="M1433 448 C1476 424 1518 428 1560 452 C1518 438 1476 438 1432 452 Z"/>
+          <path d="M1433 448 C1464 404 1496 382 1538 380 C1496 396 1464 416 1432 452 Z"/>
+          <path d="M1433 448 C1416 406 1384 384 1342 380 C1380 398 1408 418 1430 452 Z"/>
+          <path d="M1433 448 C1386 436 1344 446 1312 478 C1348 458 1386 450 1430 452 Z"/>
+          <path d="M1433 448 C1446 476 1466 506 1488 528 C1464 502 1446 476 1430 452 Z"/>
+        </g>
+
+        <!-- The guesthouse: two floors, a hipped Kerala roof with a front gable -->
+        <g fill="#050608">
+          <path d="M690 540 Q700 528 716 530 L860 420 L1140 420 L1284 530 Q1300 528 1310 540 L1296 548 L704 548 Z"/>
+          <path d="M918 470 L1000 372 L1082 470 Z"/>
+          <path d="M997 374 L1000 338 L1003 374 Z"/>
+          <rect x="770" y="548" width="460" height="74"/>
+          <path d="M676 640 Q690 628 704 630 L742 606 L1258 606 L1296 630 Q1310 628 1324 640 L1310 648 L690 648 Z"/>
+          <rect x="724" y="648" width="552" height="114" fill="#06070a"/>
+          <rect x="700" y="762" width="600" height="18" fill="#040507"/>
+        </g>
+        <!-- Moonlight on the roof edges -->
+        <g fill="none" stroke="#2b3647" stroke-width="1.5" stroke-linecap="round" opacity="0.75">
+          <path d="M690 540 Q700 528 716 530 L860 420 L1140 420 L1284 530 Q1300 528 1310 540"/>
+          <path d="M918 470 L1000 372 L1082 470"/>
+          <path d="M676 640 Q690 628 704 630 L742 606 L1258 606 L1296 630 Q1310 628 1324 640"/>
+        </g>
+        <!-- Lamplight leaking through the gable slats -->
+        <g stroke="#ffaa5a" stroke-width="2" opacity="0.26">
+          <path d="M960 422 V466 M980 398 V466 M1000 376 V466 M1020 398 V466 M1040 422 V466"/>
+        </g>
+        <!-- Upper floor: latticed windows, all dark -->
+        <g fill="#0a0d13">
+          <rect x="820" y="566" width="56" height="40"/>
+          <rect x="938" y="566" width="124" height="44"/>
+          <rect x="1124" y="566" width="56" height="40"/>
+        </g>
+        <g stroke="#030405" stroke-width="3">
+          <path d="M834 566 V606 M848 566 V606 M862 566 V606 M1138 566 V606 M1152 566 V606 M1166 566 V606"/>
+          <path d="M954 566 V610 M970 566 V610 M986 566 V610 M1002 566 V610 M1018 566 V610 M1034 566 V610 M1050 566 V610 M938 588 H1062"/>
+        </g>
+        <!-- Ground floor: a dark window, the ajar door, the one lit window -->
+        <rect x="800" y="668" width="68" height="66" fill="#0a0d13"/>
+        <rect x="1160" y="668" width="68" height="66" fill="url(#bd-window)"/>
+        <g stroke="#050608" stroke-width="4">
+          <path d="M814 668 V734 M828 668 V734 M842 668 V734 M856 668 V734"/>
+          <path d="M1174 668 V734 M1188 668 V734 M1202 668 V734 M1216 668 V734"/>
+          <path d="M1160 701 H1228" stroke-width="3"/>
+          <rect x="1160" y="668" width="68" height="66" fill="none"/>
+        </g>
+        <rect x="972" y="664" width="56" height="98" fill="#020304"/>
+        <path d="M1026 668 V760" stroke="#ffb060" stroke-width="2.5" opacity="0.6"/>
+        <path d="M1024 762 L1034 762 L1074 792 L1014 792 Z" fill="#ffaa5a" opacity="0.1"/>
+        <!-- Verandah pillars -->
+        <g fill="#0c0f15">
+          <rect x="746" y="648" width="12" height="114"/>
+          <rect x="846" y="648" width="12" height="114"/>
+          <rect x="946" y="648" width="12" height="114"/>
+          <rect x="1042" y="648" width="12" height="114"/>
+          <rect x="1136" y="648" width="12" height="114"/>
+          <rect x="1242" y="648" width="12" height="114"/>
+        </g>
+        <!-- The Halloween lantern under the eave -->
+        <path d="M1100 648 V668" stroke="#050608" stroke-width="1.5"/>
+        <rect x="1094" y="666" width="12" height="4" fill="#050608"/>
+        <ellipse cx="1100" cy="683" rx="11" ry="13" fill="url(#bd-lantern)"/>
+        <path d="M1095 671 Q1090 683 1095 695 M1105 671 Q1110 683 1105 695" fill="none" stroke="#5a220a" stroke-width="1.2" opacity="0.7"/>
+        <!-- Steps -->
+        <rect x="950" y="762" width="100" height="8" fill="#07080b"/>
+        <rect x="940" y="770" width="120" height="8" fill="#06070a"/>
+
+        <!-- Wet ground with the lamplight reflected in it -->
+        <rect x="0" y="780" width="1600" height="120" fill="url(#bd-ground)"/>
+        <ellipse cx="1194" cy="842" rx="28" ry="62" fill="url(#bd-reflect)"/>
+        <ellipse cx="1100" cy="834" rx="10" ry="36" fill="url(#bd-reflect)" opacity="0.7"/>
+        <ellipse cx="1028" cy="830" rx="6" ry="30" fill="url(#bd-reflect)" opacity="0.6"/>
+
+        <!-- Compound wall and gate posts in the foreground -->
+        <g fill="#030405">
+          <rect x="0" y="798" width="926" height="26"/>
+          <rect x="1074" y="798" width="526" height="26"/>
+          <rect x="914" y="772" width="18" height="52"/>
+          <rect x="1068" y="772" width="18" height="52"/>
+        </g>
+        <path d="M0 798 H926 M1074 798 H1600" stroke="#1c2431" stroke-width="1.5" opacity="0.6"/>
+      </svg>
+      <span class="glow glow--gable"></span>
+      <span class="glow glow--window"></span>
+      <span class="glow glow--lantern"></span>
+    </div>
+    <div class="rain rain--far"></div>
+    <div class="rain rain--near"></div>
+    <div class="fog fog--a"></div>
+    <div class="fog fog--b"></div>
+    <div class="vignette"></div>
+  </div>
+
+  <div class="shell">
+    <div id="connection-status" class="sys-status" role="status" data-state="connecting">
+      <span class="sys-tag"><span class="sys-dot" aria-hidden="true"></span>Real server connection · not part of the story</span>
+      <span id="connection-text" class="sys-text">Connecting to the guesthouse server…</span>
+      <button id="connection-retry" class="sys-retry" type="button" hidden>Try connecting again</button>
+    </div>
+
+    <main id="main" class="main">
+      <div id="identity-frame" class="identity-frame">
+        <hgroup class="titles">
+          <h1 id="title" data-script-line="T-01">BHOOTTRACE</h1>
+          <p id="title-sub" data-script-line="T-02">THE GUEST WHO NEVER LEFT</p>
+        </hgroup>
+        <p id="tagline" data-script-line="T-03">One guest. Two signatures. Something else checked in.</p>
+        <p id="mission-line" class="mission-line">What if software bugs could haunt you?</p>
+        <p id="mission-support" class="mission-support">Investigate a haunted guesthouse where real software failures become supernatural events.</p>
+
+        <div class="entry">
+          <button id="enter" type="button" data-script-line="T-04" disabled aria-describedby="enter-cue">ENTER THE GUESTHOUSE</button>
+          <p id="enter-cue" class="enter-cue">The lamp is being lit…</p>
+          <noscript><p class="noscript">This story needs JavaScript to open the guesthouse door.</p></noscript>
+        </div>
+
+        <div id="name-field" class="name-field">
+          <label for="guest-name-input">Sign the register as</label>
+          <input id="guest-name-input" name="guest" type="text" value="Kiro" autocomplete="off" autocapitalize="words" spellcheck="false" aria-describedby="guest-name-note">
+          <p id="guest-name-note" class="name-note">Optional. The name is saved on the demo server.</p>
+        </div>
+      </div>
+
+      <!-- The Case Board (case-board.js): stage pips, Objective, Hint, Just happened, Next, Evidence. -->
+      <div id="guide" class="guide case-board">
+        <p id="objective" class="objective"></p>
+        <p id="hint" class="hint"></p>
+      </div>
+
+      <div class="hud-bottom">
+        <div id="captions" class="captions"></div>
+        <div id="subtitles" class="subtitles"></div>
+        <section id="accessible-layer" class="accessible-layer" aria-label="Actions"></section>
+      </div>
+
+      <aside id="mission-card" class="mission-card" role="region" aria-label="The case" hidden>
+        <h2 class="mission-card-title">THE CASE</h2>
+        <p>Something is creating guests who never arrived.</p>
+        <p>Investigate the reception.</p>
+        <p>Break the curse.</p>
+        <button id="mission-start" class="mission-start" type="button">Start investigating</button>
+      </aside>
+
+      <div id="object-tags" class="object-tags" aria-hidden="true"></div>
+
+      <section id="case-report" class="case-report" aria-label="Case report" hidden></section>
+
+      <div id="fallback-root" class="fallback-root" hidden>
+        <p id="fallback-label" class="fallback-label">WebGL is unavailable — this is a 2D fallback, not real-time 3D</p>
+      </div>
+    </main>
+
+    <section id="controls" class="controls" aria-label="Settings">
+      <button id="notes-toggle" class="notes-toggle" type="button" aria-expanded="false" aria-controls="notes-panel" hidden>Notes</button>
+      <button id="settings-toggle" class="settings-toggle" type="button" aria-expanded="false" aria-controls="controls-panel" aria-label="Settings">
+        <svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="22" height="22"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8Zm8 3.4-1.9.9-.3 1.4 1 1.7-1.8 1.8-1.7-1-1.4.3L13 20h-2l-.9-1.9-1.4-.3-1.7 1-1.8-1.8 1-1.7-.3-1.4L4 13v-2l1.9-.9.3-1.4-1-1.7 1.8-1.8 1.7 1 1.4-.3L11 4h2l.9 1.9 1.4.3 1.7-1 1.8 1.8-1 1.7.3 1.4L20 11Z"/></svg>
+      </button>
+      <div id="controls-panel" class="controls-panel">
+        <label class="ctl ctl-switch" for="set-sound">
+          <input id="set-sound" type="checkbox" role="switch" checked>
+          <span class="ctl-track" aria-hidden="true"></span>
+          <span class="ctl-label">Sound</span>
+        </label>
+        <div class="ctl ctl-range">
+          <label class="ctl-label" for="set-volume">Volume</label>
+          <input id="set-volume" type="range" min="0" max="100" step="5" value="80">
+        </div>
+        <label class="ctl ctl-switch" for="set-subtitles">
+          <input id="set-subtitles" type="checkbox" role="switch" checked>
+          <span class="ctl-track" aria-hidden="true"></span>
+          <span class="ctl-label">Subtitles</span>
+        </label>
+        <label class="ctl ctl-switch" for="set-reduced-effects">
+          <input id="set-reduced-effects" type="checkbox" role="switch">
+          <span class="ctl-track" aria-hidden="true"></span>
+          <span class="ctl-label">Reduced effects</span>
+        </label>
+        <div class="ctl ctl-select">
+          <label class="ctl-label" for="set-graphics">Graphics</label>
+          <select id="set-graphics">
+            <option value="LOW">Low</option>
+            <option value="BALANCED" selected>Balanced</option>
+            <option value="HIGH">High</option>
+          </select>
+        </div>
+        <details id="tech-info" class="ctl-details">
+          <summary id="tech-info-toggle" class="ctl">Technical information</summary>
+          <div class="tech-panel">
+            <p id="tech-info-text">This story runs on a real Python/SQLite backend: what you sign is stored and read back by a live server. One failure in the story is injected on purpose, for teaching. Real network or server errors are shown as errors, never as part of the story. BhootTrace is for students, beginner programmers and developers who build online bookings or payments.</p>
+          </div>
+        </details>
+      </div>
+    </section>
+  </div>
+
+  <!--
+    The 2D desk of the baseline scene, kept only as the Fallback_Scene's source
+    (Requirement 2.5, 42.5). Copied unchanged from the old index.html: the .house
+    wrapper with its .atmosphere and main.desk-scene. The old header.identity
+    (old title, #sound-toggle) and #live are not copied: this page has its own.
+    Template content is inert: its ids (#guest-name, #bell, #carbon, ...) are not in
+    the document until fallback-scene.js (task 9.4) clones it into #fallback-root
+    and loads scene.css.
+  -->
+  <template id="fallback-desk">
+  <div class="house">
+    <div class="atmosphere" aria-hidden="true">
+      <div class="wall">
+        <svg class="laterite" aria-hidden="true" focusable="false" viewBox="0 0 400 60" preserveAspectRatio="none">
+          <defs>
+            <pattern id="pat-pits" width="34" height="22" patternUnits="userSpaceOnUse">
+              <rect width="34" height="22" style="fill: var(--teak-500, #7a4e2c)"/>
+              <g style="fill: var(--rosewood-900, #3b2119)">
+                <ellipse cx="5" cy="5" rx="2.2" ry="1.4" opacity="0.7"/>
+                <ellipse cx="19" cy="9" rx="1.4" ry="1" opacity="0.55"/>
+                <ellipse cx="28" cy="3" rx="1" ry="0.8" opacity="0.6"/>
+                <ellipse cx="11" cy="16" rx="1.8" ry="1.2" opacity="0.65"/>
+                <ellipse cx="25" cy="18" rx="2.6" ry="1.6" opacity="0.5"/>
+                <ellipse cx="32" cy="12" rx="0.9" ry="0.7" opacity="0.7"/>
+              </g>
+              <path d="M0 21.5 H34" style="stroke: var(--rosewood-900, #3b2119)" stroke-width="1" opacity="0.45"/>
+            </pattern>
+          </defs>
+          <rect width="400" height="60" fill="url(#pat-pits)"/>
+          <rect width="400" height="2" style="fill: var(--rosewood-900, #3b2119)" opacity="0.8"/>
+        </svg>
+      </div>
+
+      <div class="window">
+        <!-- Monsoon rain behind the bars: thin slanted pale streaks over the night glass -->
+        <svg class="rain" aria-hidden="true" focusable="false" viewBox="0 0 200 480" preserveAspectRatio="none">
+          <defs>
+            <pattern id="pat-rain" width="26" height="41" patternUnits="userSpaceOnUse">
+              <g style="stroke: var(--parchment-100, #f2e8cf)" stroke-width="1.3" stroke-linecap="round" opacity="0.48">
+                <path d="M5 1 L2 17"/>
+                <path d="M17 12 L14 30"/>
+                <path d="M24 26 L22 38"/>
+              </g>
+              <g style="stroke: var(--parchment-100, #f2e8cf)" stroke-width="1" stroke-linecap="round" opacity="0.26">
+                <path d="M11 22 L9 34"/>
+                <path d="M21 2 L19.5 10"/>
+              </g>
+            </pattern>
+          </defs>
+          <rect width="200" height="480" fill="url(#pat-rain)"/>
+        </svg>
+        <!-- Kerala wooden window: teak frame, two louvered shutters swung open
+             against the jambs, iron bars across the opening, a teak sill. -->
+        <svg class="louvers" aria-hidden="true" focusable="false" viewBox="0 0 200 240">
+          <!-- Frame and lintel -->
+          <path fill-rule="evenodd" d="M0 0 H200 V226 H0 Z M14 16 V222 H186 V16 Z" style="fill: var(--teak-700, #5b3a22)"/>
+          <rect width="200" height="9" style="fill: var(--rosewood-900, #3b2119)"/>
+          <path d="M14 16 H186 M14 16 V222 M186 16 V222" fill="none" style="stroke: var(--rosewood-900, #3b2119)" stroke-width="2"/>
+          <!-- Left shutter, open: louvered upper panel, plain lower panel -->
+          <path d="M14 16 L48 25 L48 213 L14 222 Z" style="fill: var(--teak-700, #5b3a22); stroke: var(--rosewood-900, #3b2119)" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M19 31 L43 36 L43 110 L19 109 Z" style="fill: var(--rosewood-900, #3b2119)"/>
+          <g style="stroke: var(--teak-500, #7a4e2c)" stroke-width="2.2" stroke-linecap="butt">
+            <path d="M19 41 L43 45 M19 53 L43 56 M19 65 L43 67 M19 77 L43 78 M19 89 L43 89 M19 101 L43 100"/>
+          </g>
+          <path d="M19 120 L43 120 L43 203 L19 210 Z" fill="none" style="stroke: var(--rosewood-900, #3b2119)" stroke-width="1.6"/>
+          <!-- Right shutter, open (mirror) -->
+          <path d="M186 16 L152 25 L152 213 L186 222 Z" style="fill: var(--teak-700, #5b3a22); stroke: var(--rosewood-900, #3b2119)" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M181 31 L157 36 L157 110 L181 109 Z" style="fill: var(--rosewood-900, #3b2119)"/>
+          <g style="stroke: var(--teak-500, #7a4e2c)" stroke-width="2.2" stroke-linecap="butt">
+            <path d="M181 41 L157 45 M181 53 L157 56 M181 65 L157 67 M181 77 L157 78 M181 89 L157 89 M181 101 L157 100"/>
+          </g>
+          <path d="M181 120 L157 120 L157 203 L181 210 Z" fill="none" style="stroke: var(--rosewood-900, #3b2119)" stroke-width="1.6"/>
+          <!-- Iron bars over the open window, tied by two flat rails -->
+          <g style="stroke: var(--ink-iron, #2b211b)" stroke-linecap="round">
+            <path d="M48 72 H152 M48 168 H152" stroke-width="2.4"/>
+            <path d="M66 16 V222 M83 16 V222 M100 16 V222 M117 16 V222 M134 16 V222" stroke-width="3.2"/>
+          </g>
+          <g style="stroke: var(--brass-600, #7d5a1e)" stroke-width="0.8" opacity="0.55">
+            <path d="M67.2 16 V222 M84.2 16 V222 M101.2 16 V222 M118.2 16 V222 M135.2 16 V222"/>
+          </g>
+          <!-- Sill catching a little lamplight -->
+          <rect x="0" y="222" width="200" height="12" style="fill: var(--teak-500, #7a4e2c)"/>
+          <path d="M0 222.6 H200" style="stroke: var(--brass-200, #e6c97f)" stroke-width="1" opacity="0.28"/>
+          <rect x="0" y="234" width="200" height="6" style="fill: var(--rosewood-900, #3b2119)"/>
+        </svg>
+      </div>
+
+      <svg class="lamp" aria-hidden="true" focusable="false" viewBox="0 0 80 200">
+        <!-- Chain -->
+        <g fill="none" style="stroke: var(--brass-600, #7d5a1e)" stroke-width="1.6">
+          <ellipse cx="40" cy="6" rx="2.6" ry="5"/>
+          <ellipse cx="40" cy="16" rx="1.4" ry="5"/>
+          <ellipse cx="40" cy="26" rx="2.6" ry="5"/>
+          <ellipse cx="40" cy="36" rx="1.4" ry="5"/>
+          <ellipse cx="40" cy="46" rx="2.6" ry="5"/>
+          <ellipse cx="40" cy="56" rx="1.4" ry="5"/>
+          <ellipse cx="40" cy="66" rx="2.6" ry="5"/>
+          <ellipse cx="40" cy="76" rx="1.4" ry="5"/>
+          <ellipse cx="40" cy="86" rx="2.6" ry="5"/>
+          <ellipse cx="40" cy="96" rx="1.4" ry="5"/>
+        </g>
+        <!-- Finial and stem -->
+        <g style="fill: var(--brass-400, #c99b45); stroke: var(--brass-600, #7d5a1e)" stroke-width="1">
+          <path d="M40 101 L46 112 L40 123 L34 112 Z"/>
+          <rect x="38.5" y="123" width="3" height="18"/>
+          <ellipse cx="40" cy="141" rx="6" ry="2.4"/>
+        </g>
+        <!-- Five flame points on the rim of the dish -->
+        <g style="fill: var(--brass-200, #e6c97f)">
+          <path d="M9 146 C6 141 8.5 136 9 131 C9.5 136 12 141 9 146 Z"/>
+          <path d="M24.5 145 C21.5 140 24 135 24.5 130 C25 135 27.5 140 24.5 145 Z"/>
+          <path d="M40 144.5 C37 139 39.5 133.5 40 128 C40.5 133.5 43 139 40 144.5 Z"/>
+          <path d="M55.5 145 C52.5 140 55 135 55.5 130 C56 135 58.5 140 55.5 145 Z"/>
+          <path d="M71 146 C68 141 70.5 136 71 131 C71.5 136 74 141 71 146 Z"/>
+        </g>
+        <!-- Dish with five spouts, and a hanging drop below -->
+        <g style="fill: var(--brass-400, #c99b45); stroke: var(--brass-600, #7d5a1e)" stroke-width="1.2" stroke-linejoin="round">
+          <path d="M4 147 L14 145.5 L19.5 147 L30 145 L34.5 146.5 L46 146.5 L50 145 L61 147 L66 145.5 L76 147
+                   C74 156 62 163 40 163 C18 163 6 156 4 147 Z"/>
+          <path d="M37 163 L43 163 L41.5 170 L38.5 170 Z"/>
+          <path d="M40 170 C44 175 44 180 40 184 C36 180 36 175 40 170 Z"/>
+        </g>
+        <path d="M10 150 C18 156 62 156 70 150" fill="none" style="stroke: var(--brass-200, #e6c97f)" stroke-width="1" opacity="0.6"/>
+      </svg>
+      <div class="lamp-light"></div>
+
+      <svg class="key-board" aria-hidden="true" focusable="false" viewBox="0 0 120 90">
+        <rect x="1" y="1" width="118" height="88" rx="2" style="fill: var(--teak-700, #5b3a22); stroke: var(--rosewood-900, #3b2119)" stroke-width="2"/>
+        <g style="stroke: var(--rosewood-900, #3b2119)" stroke-width="0.8" opacity="0.5" fill="none">
+          <path d="M6 18 C40 15 80 21 114 17"/>
+          <path d="M6 46 C38 49 82 43 114 47"/>
+          <path d="M6 72 C44 70 76 75 114 71"/>
+        </g>
+        <!-- Empty hooks only: a drawn key would be evidence with no Entry behind it (7.4) -->
+        <g fill="none" style="stroke: var(--brass-600, #7d5a1e)" stroke-width="2" stroke-linecap="round">
+          <path d="M18 24 V33 a3 3 0 0 0 6 0"/>
+          <path d="M42 24 V33 a3 3 0 0 0 6 0"/>
+          <path d="M66 24 V33 a3 3 0 0 0 6 0"/>
+          <path d="M90 24 V33 a3 3 0 0 0 6 0"/>
+          <path d="M18 56 V65 a3 3 0 0 0 6 0"/>
+          <path d="M42 56 V65 a3 3 0 0 0 6 0"/>
+          <path d="M66 56 V65 a3 3 0 0 0 6 0"/>
+          <path d="M90 56 V65 a3 3 0 0 0 6 0"/>
+        </g>
+        <g style="fill: var(--brass-400, #c99b45)">
+          <circle cx="18" cy="24" r="1.6"/><circle cx="42" cy="24" r="1.6"/>
+          <circle cx="66" cy="24" r="1.6"/><circle cx="90" cy="24" r="1.6"/>
+          <circle cx="18" cy="56" r="1.6"/><circle cx="42" cy="56" r="1.6"/>
+          <circle cx="66" cy="56" r="1.6"/><circle cx="90" cy="56" r="1.6"/>
+        </g>
+      </svg>
+
+      <div class="fog">
+        <span class="fog-a"></span>
+        <span class="fog-b"></span>
+      </div>
+    </div>
+
+    <main class="desk-scene" data-state="arrival">
+      <!-- Narration on the wall: a direct child of the desk grid, so it stays visible in every state -->
+      <p id="setting">31 October. A guesthouse in Kerala. The last ferry has gone.</p>
+
+      <section id="arrival" class="scene-section">
+        <div class="slip">
+          <svg class="slip-perforation" aria-hidden="true" focusable="false" viewBox="0 0 240 8" preserveAspectRatio="none">
+            <defs>
+              <pattern id="pat-perf" width="8" height="8" patternUnits="userSpaceOnUse">
+                <circle cx="4" cy="4" r="1.5" style="fill: var(--ruling, #b8a47c)"/>
+              </pattern>
+            </defs>
+            <rect width="240" height="8" fill="url(#pat-perf)"/>
+          </svg>
+          <p class="slip-label">Slip K-07</p>
+          <div class="signature-line">
+            <label for="guest-name">Your name</label>
+            <input id="guest-name" type="text" autocomplete="name">
+          </div>
+        </div>
+
+        <div class="bell-station">
+          <button id="bell" class="bell-button" type="button" aria-label="Ring the bell to check in">
+            <svg aria-hidden="true" focusable="false" viewBox="0 0 96 80" width="72" height="60">
+              <ellipse class="bell-shadow" cx="48" cy="77.6" rx="46" ry="2.4" style="fill: var(--charcoal-900, #14161a)" opacity="0.6"/>
+              <g class="bell-plunger">
+                <rect x="45.5" y="12" width="5" height="16" rx="1" style="fill: var(--brass-600, #7d5a1e)"/>
+                <ellipse cx="48" cy="11" rx="8" ry="3.6" style="fill: var(--brass-400, #c99b45); stroke: var(--brass-600, #7d5a1e)" stroke-width="1.2"/>
+                <path d="M43 10 C46 8.6 50 8.6 53 10" fill="none" style="stroke: var(--brass-200, #e6c97f)" stroke-width="1" opacity="0.8"/>
+              </g>
+              <g class="bell-body">
+                <path d="M14 64 C14 40 28 27 48 27 C68 27 82 40 82 64 Z" style="fill: var(--brass-400, #c99b45); stroke: var(--brass-600, #7d5a1e)" stroke-width="1.6" stroke-linejoin="round"/>
+                <path d="M26 54 C27 42 35 34 45 32" fill="none" style="stroke: var(--brass-200, #e6c97f)" stroke-width="2.4" stroke-linecap="round" opacity="0.75"/>
+                <ellipse cx="48" cy="28" rx="6" ry="2" style="fill: var(--brass-600, #7d5a1e)"/>
+                <path d="M15 61 H81" style="stroke: var(--brass-600, #7d5a1e)" stroke-width="1" opacity="0.6"/>
+              </g>
+              <g class="bell-base">
+                <rect x="8" y="64" width="80" height="5" rx="1.5" style="fill: var(--brass-600, #7d5a1e)"/>
+                <rect x="4" y="69" width="88" height="8" rx="2" style="fill: var(--rosewood-900, #3b2119)"/>
+                <path d="M7 70.5 H89" style="stroke: var(--teak-500, #7a4e2c)" stroke-width="1" opacity="0.7"/>
+              </g>
+            </svg>
+            <span class="control-caption">Ring the bell to check in</span>
+          </button>
+          <button id="check-in" type="button">Check in</button>
+        </div>
+      </section>
+
+      <div id="guestbook" class="guestbook">
+        <!-- Left-hand page of the open register, shown as a spread in the carbon state at >= 900px.
+             Ruling only: no names, slips, receipts or times (13.9). -->
+        <div class="guestbook-verso" aria-hidden="true">
+          <svg aria-hidden="true" focusable="false" viewBox="0 0 400 240" preserveAspectRatio="none">
+            <rect width="400" height="240" fill="url(#pat-ruling)"/>
+            <path d="M353 0 V240 M356 0 V240" style="stroke: var(--ruling, #b8a47c)" stroke-width="1"/>
+          </svg>
+        </div>
+        <div class="guestbook-page">
+          <svg class="spine" aria-hidden="true" focusable="false" viewBox="0 0 14 200" preserveAspectRatio="none">
+            <defs>
+              <pattern id="pat-stitch" width="14" height="20" patternUnits="userSpaceOnUse">
+                <path d="M7 3 V11" style="stroke: var(--ruling, #b8a47c)" stroke-width="1.4" stroke-linecap="round"/>
+              </pattern>
+            </defs>
+            <rect width="14" height="200" style="fill: var(--brass-600, #7d5a1e)" opacity="0.22"/>
+            <rect width="14" height="200" fill="url(#pat-stitch)"/>
+            <path d="M13.5 0 V200" style="stroke: var(--ruling, #b8a47c)" stroke-width="1"/>
+          </svg>
+
+          <p class="register-head">Register — 31 October</p>
+
+          <svg class="ruling" aria-hidden="true" focusable="false" viewBox="0 0 400 240" preserveAspectRatio="none">
+            <defs>
+              <pattern id="pat-ruling" width="400" height="30" patternUnits="userSpaceOnUse">
+                <path d="M0 29.5 H400" style="stroke: var(--ruling, #b8a47c)" stroke-width="1"/>
+              </pattern>
+            </defs>
+            <rect width="400" height="240" fill="url(#pat-ruling)"/>
+            <g style="stroke: var(--ruling, #b8a47c)" stroke-width="1">
+              <path d="M44 0 V240 M47 0 V240"/>
+              <path d="M300 0 V240"/>
+            </g>
+          </svg>
+
+          <section id="carbon" class="scene-section" hidden>
+            <div class="carbon-sheet">
+              <button id="carbon-corner" class="folded-corner" type="button" aria-label="Lift carbon copy"><span>Lift carbon copy</span></button>
+              <div id="carbon-rows"></div>
+            </div>
+            <button id="continue" type="button" hidden>Continue</button>
+            <p id="explanation"></p>
+          </section>
+
+          <div class="carbon-paper" aria-hidden="true">
+            <svg aria-hidden="true" focusable="false" viewBox="0 0 400 240" preserveAspectRatio="none">
+              <defs>
+                <!-- Faint ruled impressions pressed through from the page above: lines only, no glyphs -->
+                <pattern id="pat-impressions" width="400" height="30" patternUnits="userSpaceOnUse">
+                  <path d="M0 29.5 H400" style="stroke: var(--brass-600, #7d5a1e)" stroke-width="0.8" opacity="0.3"/>
+                  <path d="M60 22 H240" style="stroke: var(--brass-600, #7d5a1e)" stroke-width="0.6" opacity="0.12"/>
+                </pattern>
+                <!-- Carbon sheen: sparse diagonal fibres in pale parchment, no gradient -->
+                <pattern id="pat-fibres" width="36" height="36" patternUnits="userSpaceOnUse">
+                  <g style="stroke: var(--parchment-100, #f2e8cf)" stroke-width="0.7" stroke-linecap="round">
+                    <path d="M2 34 L20 16" opacity="0.07"/>
+                    <path d="M18 36 L36 18" opacity="0.05"/>
+                    <path d="M6 12 L16 2" opacity="0.09"/>
+                    <path d="M26 30 L33 23" opacity="0.06"/>
+                  </g>
+                </pattern>
+              </defs>
+              <!-- The sheet, with its lower-right corner folded up so the page shows beneath -->
+              <path d="M0 0 H400 V196 L356 240 H0 Z" style="fill: var(--carbon, #191c2a)"/>
+              <path d="M0 0 H400 V196 L356 240 H0 Z" fill="url(#pat-impressions)"/>
+              <path d="M0 0 H400 V196 L356 240 H0 Z" fill="url(#pat-fibres)"/>
+              <path d="M45.5 0 V240" style="stroke: var(--brass-600, #7d5a1e)" stroke-width="0.8" opacity="0.2"/>
+              <path d="M0.5 239.5 V0.5 H399.5" fill="none" style="stroke: var(--parchment-100, #f2e8cf)" stroke-width="1" opacity="0.12"/>
+              <!-- The folded flap: the carbon's dull back, edged in ink -->
+              <path d="M356 240 L400 196 L356 196 Z" style="fill: var(--charcoal-800, #23262c); stroke: var(--ink-blue, #1d2a52)" stroke-width="1.2" stroke-linejoin="round"/>
+              <path d="M356 240 L400 196" style="stroke: var(--parchment-100, #f2e8cf)" stroke-width="0.8" opacity="0.25"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <section id="silence" class="scene-section" hidden>
+        <svg class="bell bell--still" role="img" aria-label="A brass bell, still" focusable="false" viewBox="0 0 96 80" width="72" height="60">
+          <ellipse class="bell-shadow" cx="48" cy="77.6" rx="46" ry="2.4" style="fill: var(--charcoal-900, #14161a)" opacity="0.6"/>
+          <g class="bell-plunger">
+            <rect x="45.5" y="12" width="5" height="16" rx="1" style="fill: var(--brass-600, #7d5a1e)"/>
+            <ellipse cx="48" cy="11" rx="8" ry="3.6" style="fill: var(--brass-400, #c99b45); stroke: var(--brass-600, #7d5a1e)" stroke-width="1.2"/>
+          </g>
+          <g class="bell-body">
+            <path d="M14 64 C14 40 28 27 48 27 C68 27 82 40 82 64 Z" style="fill: var(--brass-400, #c99b45); stroke: var(--brass-600, #7d5a1e)" stroke-width="1.6" stroke-linejoin="round"/>
+            <path d="M26 54 C27 42 35 34 45 32" fill="none" style="stroke: var(--brass-200, #e6c97f)" stroke-width="2.4" stroke-linecap="round" opacity="0.5"/>
+            <ellipse cx="48" cy="28" rx="6" ry="2" style="fill: var(--brass-600, #7d5a1e)"/>
+          </g>
+          <g class="bell-base">
+            <rect x="8" y="64" width="80" height="5" rx="1.5" style="fill: var(--brass-600, #7d5a1e)"/>
+            <rect x="4" y="69" width="88" height="8" rx="2" style="fill: var(--rosewood-900, #3b2119)"/>
+          </g>
+        </svg>
+        <p class="caption" id="bell-caption">The bell did not ring.</p>
+        <p id="silence-text">No confirmation received.</p>
+        <button id="lift-carbon" class="choice" type="button">Lift carbon copy</button>
+        <button id="fresh-slip" class="choice" type="button">Sign a fresh slip for the same stay</button>
+      </section>
+
+      <section id="read-failure" class="scene-section desk-note" hidden>
+        <p>The carbon copy could not be read.</p>
+        <button id="read-again" type="button">Try reading again</button>
+      </section>
+
+      <section id="http-error" class="scene-section desk-note" hidden>
+        <p id="http-status"></p>
+        <button id="http-retry" type="button">Try again</button>
+      </section>
+
+      <section id="keys" class="scene-section" hidden>
+        <div id="key-list"></div>
+        <p id="whisper" class="caption"></p>
+        <button id="keys-lift" type="button">Lift carbon copy</button>
+      </section>
+
+      <div class="desk-props" aria-hidden="true">
+        <svg aria-hidden="true" focusable="false" viewBox="0 0 96 80" width="72" height="60">
+          <ellipse class="bell-shadow" cx="48" cy="77.6" rx="46" ry="2.4" style="fill: var(--charcoal-900, #14161a)" opacity="0.6"/>
+          <g class="bell-plunger">
+            <rect x="45.5" y="12" width="5" height="16" rx="1" style="fill: var(--brass-600, #7d5a1e)"/>
+            <ellipse cx="48" cy="11" rx="8" ry="3.6" style="fill: var(--brass-400, #c99b45); stroke: var(--brass-600, #7d5a1e)" stroke-width="1.2"/>
+          </g>
+          <g class="bell-body">
+            <path d="M14 64 C14 40 28 27 48 27 C68 27 82 40 82 64 Z" style="fill: var(--brass-400, #c99b45); stroke: var(--brass-600, #7d5a1e)" stroke-width="1.6" stroke-linejoin="round"/>
+            <path d="M26 54 C27 42 35 34 45 32" fill="none" style="stroke: var(--brass-200, #e6c97f)" stroke-width="2.4" stroke-linecap="round" opacity="0.5"/>
+            <ellipse cx="48" cy="28" rx="6" ry="2" style="fill: var(--brass-600, #7d5a1e)"/>
+          </g>
+          <g class="bell-base">
+            <rect x="8" y="64" width="80" height="5" rx="1.5" style="fill: var(--brass-600, #7d5a1e)"/>
+            <rect x="4" y="69" width="88" height="8" rx="2" style="fill: var(--rosewood-900, #3b2119)"/>
+          </g>
+        </svg>
+      </div>
+    </main>
+  </div>
+  </template>
+
+  <script src="/static/config.js"></script>
+  <script type="importmap">{"imports":{"three":"/static/vendor/three/three.module.js"}}</script>
+  <script type="module" src="/static/bootstrap.js"></script>
+</body>
+</html>
