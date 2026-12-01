@@ -46,7 +46,7 @@
 //                             recording that was audible.
 //        setAssets(assets)    the parsed assets.json; its `voice` entries choose recording
 //                             or Placeholder_Bed per line (case-report.js loadCreditAssets)
-//        setMuted, setVolume, setReducedIntensity, setListener, meter, dispose
+//        setMuted, setBackgrounded, setVolume, setReducedIntensity, setListener, meter, dispose
 //        log                  every cue: { seq, id, op, trigger, bus, gain, gainDb, … }
 //        voices               per Spoken_Line: "placeholder" | "loading" | "ready" | "failed"
 //      Without Web Audio every method is a silent no-op; Subtitles and Captions
@@ -919,6 +919,7 @@ export function createAudioDirector({
   let disposed = false;
   let seq = 0;
   let suspendTimer = null;
+  let backgrounded = false; // the tab is hidden: the context is suspended and a voice is stopped
   let warmTimer = null;
   let listenerPose = ANCHOR_POSES.OPENING;
   let hushUntil = 0; // context time until which thunder waits (the anticipation's held beat)
@@ -1807,7 +1808,7 @@ export function createAudioDirector({
       timers.clearTimeout(suspendTimer);
       suspendTimer = null;
     }
-    if (ctx.state === 'suspended' && typeof ctx.resume === 'function') {
+    if (!backgrounded && ctx.state === 'suspended' && typeof ctx.resume === 'function') {
       Promise.resolve(ctx.resume()).catch(() => {});
     }
     syncBeds();
@@ -1923,6 +1924,27 @@ export function createAudioDirector({
     }
   }
 
+  /**
+   * A hidden tab: stop any voice (the written line carries on without it), fade out and suspend the context.
+   * Shown again: resume it, unless the player muted the sound meanwhile. Safe before the first gesture (no context yet).
+   */
+  function setBackgrounded(hidden) {
+    backgrounded = Boolean(hidden);
+    if (!ctx || disposed) return;
+    if (suspendTimer !== null) { timers.clearTimeout(suspendTimer); suspendTimer = null; }
+    if (backgrounded) {
+      stopVoice('hidden', 60);
+      ramp(graph.mute.gain, 0, 0.06);
+      suspendTimer = timers.setTimeout(() => {
+        suspendTimer = null;
+        if (backgrounded && ctx && typeof ctx.suspend === 'function') Promise.resolve(ctx.suspend()).catch(() => {});
+      }, 150);
+    } else if (!options.muted) {
+      if (ctx.state === 'suspended' && typeof ctx.resume === 'function') Promise.resolve(ctx.resume()).catch(() => {});
+      ramp(graph.mute.gain, 1, 0.15);
+    }
+  }
+
   function setVolume(volume) {
     options.volume = clamp01(volume);
     if (ctx && !disposed) ramp(graph.volume.gain, options.volume, 0.05);
@@ -2021,6 +2043,7 @@ export function createAudioDirector({
     onLineEnd: subscribeLineEnd,
     setAssets,
     setMuted,
+    setBackgrounded,
     setVolume,
     setReducedIntensity,
     setListener,

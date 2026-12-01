@@ -1164,6 +1164,8 @@ export function createEffects({
       note("repairResult", "presentation:verified");
       requestCamera?.("RESULT"); // close on the card so the counts read; the room view returns before the dissolution
       const [attempts, operations, records] = result.replace("Your repair: ", "").split(" · ");
+      // A phone also gets the same three figures as a large card (result-sheet.js); nothing here waits for it.
+      if (typeof globalThis.dispatchEvent === "function" && typeof CustomEvent === "function") globalThis.dispatchEvent(new CustomEvent("bhoot:repair-result", { detail: { attempts, operations, records } }));
       await write("deskCard", "main", [{ text: "YOUR REPAIR", style: "typed", size: 0.0052 }, ...[attempts, operations, records].map((text) => ({ text, style: "typed", size: 0.0068 }))], { ms: 900 });
     }
     await wait(VERIFIED_READ_MS);

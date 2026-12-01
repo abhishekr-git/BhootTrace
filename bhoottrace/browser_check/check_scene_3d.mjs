@@ -764,11 +764,12 @@ async function identityScenario(cdp, desk, shots) {
     }
     const presets = await page.eval(`[...document.querySelectorAll("#set-graphics option")].map((o) => o.value).concat(document.getElementById("set-graphics").value)`);
     const volume = await page.eval(`(() => { const v = document.getElementById("set-volume"); return [v.min, v.max, v.value]; })()`);
-    if (JSON.stringify(presets.slice(0, 3)) !== JSON.stringify(["LOW", "BALANCED", "HIGH"]) || !["LOW", "BALANCED", "HIGH"].includes(presets[3])) {
+    // Mobile optimisation pass 1: Auto (the default) joins the three presets; BALANCED is labelled "Medium".
+    if (JSON.stringify(presets.slice(0, 4)) !== JSON.stringify(["AUTO", "LOW", "BALANCED", "HIGH"]) || presets[4] !== "AUTO") {
       problems.push(`#set-graphics options ${JSON.stringify(presets)}`);
     }
     if (volume[0] !== "0" || volume[1] !== "100") problems.push(`#set-volume range ${JSON.stringify(volume)}`);
-    check("controls are native and named: Sound switch (on), master Volume, Subtitles switch (on), Reduced effects switch (off), Graphics LOW/BALANCED/HIGH, Technical information, guest name",
+    check("controls are native and named: Sound switch (on), master Volume, Subtitles switch (on), Reduced effects switch (off), Graphics AUTO/LOW/BALANCED/HIGH, Technical information, guest name",
       "11.2, 25.6, 36.2, 38.1, 40.1", problems.length === 0, problems.join("; "));
 
     // Optional guest name, prefilled "Kiro", with the demo-server note beside it.

@@ -1,0 +1,330 @@
+{
+ "mobile4x-ablate": {
+  "name": "mobile4x-ablate",
+  "label": "mobile 412x915, CPU 4x, live ablations (diagnostic)",
+  "width": 412,
+  "height": 915,
+  "dpr": 2.625,
+  "mobile": true,
+  "throttle": 4,
+  "ablate": true,
+  "windows": {
+   "idle-title": {
+    "seconds": 8,
+    "frames": 49,
+    "fps": 6.1,
+    "p50": 3.6,
+    "p95": 671.6,
+    "max": 705.5,
+    "rafCallsPerFrame": 2,
+    "jsMsPerFrame": 163.1,
+    "drawCallsPerRender": {
+     "min": 79,
+     "max": 167,
+     "mean": 123.9
+    },
+    "trianglesPerRender": {
+     "min": 84560,
+     "max": 318358
+    },
+    "renderCalls": 49,
+    "renderCpuMsPerCall": 162.9,
+    "mutationsPerSec": 0,
+    "mutationKinds": {
+     "attributes": 0,
+     "childList": 0,
+     "characterData": 0
+    },
+    "topMutationTargets": [],
+    "longTasks": 11,
+    "longTaskMs": 7214
+   }
+  },
+  "enterReadyMs": 16145,
+  "loadEventMs": 2294,
+  "load": {
+   "domContentLoadedMs": 1947,
+   "loadEventMs": 2047,
+   "resources": 29,
+   "encodedBytes": 3093133,
+   "decodedBytes": 3093133,
+   "byKind": {
+    "app": {
+     "n": 26,
+     "bytes": 959419
+    },
+    "api": {
+     "n": 1,
+     "bytes": 15
+    },
+    "vendor": {
+     "n": 2,
+     "bytes": 2133699
+    }
+   },
+   "firstFrameMs": 13900,
+   "apiTimings": [
+    {
+     "url": "/api/health",
+     "durationMs": 21.6,
+     "ttfbMs": 19.9
+    }
+   ]
+  },
+  "facts": {
+   "glRenderer": "ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (LLVM 10.0.0) (0x0000C0DE)), SwiftShader driver)",
+   "webgl2": true,
+   "antialiasContext": true,
+   "devicePixelRatio": 2.625,
+   "hardwareConcurrency": 8,
+   "deviceMemory": 8,
+   "pointerCoarse": true,
+   "hoverNone": true,
+   "maxTouchPoints": 5,
+   "uaMobile": true,
+   "screen": [
+    412,
+    915
+   ],
+   "innerSize": [
+    412,
+    915
+   ],
+   "canvasCss": [
+    412,
+    915
+   ],
+   "drawingBuffer": [
+    618,
+    1372
+   ],
+   "drawingBufferPixels": 847896,
+   "stored": null,
+   "sceneReport": {
+    "preset": "BALANCED",
+    "pixelRatio": 1.5,
+    "pixelRatioCap": 1.5,
+    "shadowsEnabled": true,
+    "shadowMapSizes": [
+     [
+      1024,
+      1024
+     ]
+    ],
+    "lights": [
+     [
+      "lamp",
+      "PointLight",
+      true,
+      [
+       1024,
+       1024
+      ]
+     ],
+     [
+      "window",
+      "SpotLight",
+      false,
+      null
+     ],
+     [
+      "lantern",
+      "PointLight",
+      false,
+      null
+     ],
+     [
+      "mirror",
+      "PointLight",
+      false,
+      null
+     ],
+     [
+      "hemisphere",
+      "HemisphereLight",
+      false,
+      null
+     ]
+    ],
+    "info": {
+     "calls": 167,
+     "triangles": 318358,
+     "geometries": 103,
+     "textures": 56,
+     "programs": 19
+    },
+    "atmosphere": {
+     "dustMotes": 90,
+     "rainStreaks": 220,
+     "rain": 1,
+     "lightningFlashes": 0
+    }
+   },
+   "shadowAutoUpdate": false,
+   "shadowType": 1,
+   "cpuProbeMs": 18,
+   "postProcessing": "none (renderer.render straight to the canvas; no EffectComposer in the code)",
+   "transparentVisible": 72,
+   "transparentNames": [
+    "posts:contactShadow",
+    "windowGlass:rainGlass",
+    "desk:contactShadow",
+    "chair:contactShadow",
+    "keyRack:contactShadow",
+    "notes:contactShadow",
+    "clockGlass:glass",
+    "clock:contactShadow",
+    "calendar:contactShadow",
+    "mirror:contactShadow",
+    "lampChimney:glass",
+    "lampFlame"
+   ],
+   "atmosphereChildren": [
+    [
+     "dustMotes",
+     "Points",
+     true,
+     90
+    ],
+    [
+     "rainStreaks",
+     "LineSegments",
+     true,
+     440
+    ]
+   ],
+   "renderInfo": {
+    "calls": 167,
+    "triangles": 318358,
+    "geometries": 103,
+    "textures": 56
+   }
+  },
+  "ablations": {
+   "baseline": {
+    "seconds": 8,
+    "frames": 12,
+    "fps": 1.5,
+    "p50": 666.7,
+    "p95": 704.8,
+    "max": 704.8,
+    "rafCallsPerFrame": 2,
+    "jsMsPerFrame": 667.8,
+    "drawCallsPerRender": {
+     "min": 79,
+     "max": 167,
+     "mean": 123
+    },
+    "trianglesPerRender": {
+     "min": 84560,
+     "max": 318358
+    },
+    "renderCalls": 12,
+    "renderCpuMsPerCall": 667.4,
+    "mutationsPerSec": 0,
+    "mutationKinds": {
+     "attributes": 0,
+     "childList": 0,
+     "characterData": 0
+    },
+    "topMutationTargets": [],
+    "longTasks": 12,
+    "longTaskMs": 8029
+   },
+   "shadows off (lamp.castShadow=false)": {
+    "seconds": 8.2,
+    "frames": 62,
+    "fps": 7.6,
+    "p50": 3.2,
+    "p95": 654.8,
+    "max": 3398.4,
+    "rafCallsPerFrame": 2,
+    "jsMsPerFrame": 130.8,
+    "drawCallsPerRender": {
+     "min": 78,
+     "max": 79,
+     "mean": 79
+    },
+    "trianglesPerRender": {
+     "min": 84496,
+     "max": 84560
+    },
+    "renderCalls": 62,
+    "renderCpuMsPerCall": 130.5,
+    "mutationsPerSec": 0,
+    "mutationKinds": {
+     "attributes": 0,
+     "childList": 0,
+     "characterData": 0
+    },
+    "topMutationTargets": [],
+    "longTasks": 8,
+    "longTaskMs": 7989
+   },
+   "+ pixelRatio 1.0": {
+    "seconds": 8.2,
+    "frames": 22,
+    "fps": 2.7,
+    "p50": 361.3,
+    "p95": 707.9,
+    "max": 733.2,
+    "rafCallsPerFrame": 2,
+    "jsMsPerFrame": 340.6,
+    "drawCallsPerRender": {
+     "min": 78,
+     "max": 78,
+     "mean": 78
+    },
+    "trianglesPerRender": {
+     "min": 84496,
+     "max": 84496
+    },
+    "renderCalls": 22,
+    "renderCpuMsPerCall": 340.1,
+    "mutationsPerSec": 0,
+    "mutationKinds": {
+     "attributes": 0,
+     "childList": 0,
+     "characterData": 0
+    },
+    "topMutationTargets": [],
+    "longTasks": 21,
+    "longTaskMs": 8578
+   },
+   "+ atmosphere hidden": {
+    "seconds": 8.2,
+    "frames": 23,
+    "fps": 2.8,
+    "p50": 355.1,
+    "p95": 711.7,
+    "max": 733.2,
+    "rafCallsPerFrame": 2,
+    "jsMsPerFrame": 355.6,
+    "drawCallsPerRender": {
+     "min": 76,
+     "max": 76,
+     "mean": 76
+    },
+    "trianglesPerRender": {
+     "min": 84496,
+     "max": 84496
+    },
+    "renderCalls": 23,
+    "renderCpuMsPerCall": 355.1,
+    "mutationsPerSec": 0,
+    "mutationKinds": {
+     "attributes": 0,
+     "childList": 0,
+     "characterData": 0
+    },
+    "topMutationTargets": [],
+    "longTasks": 21,
+    "longTaskMs": 8189
+   },
+   "bufferAtEnd": [
+    412,
+    915
+   ]
+  }
+ }
+}

@@ -46,7 +46,7 @@
       #controls             persistent settings (Requirement 25.6, 36.2, 38.1, 11.2):
                             #set-sound (switch, on), #set-volume (0-100, 80),
                             #set-subtitles (switch, on), #set-reduced-effects (switch, off),
-                            #set-graphics (LOW | BALANCED | HIGH, BALANCED),
+                            #set-graphics (AUTO | LOW | BALANCED | HIGH, AUTO; BALANCED is labelled Medium),
                             #tech-info (<details>) > #tech-info-toggle, #tech-info-text
   -->
   <div id="live" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
@@ -275,8 +275,9 @@
         <div class="ctl ctl-select">
           <label class="ctl-label" for="set-graphics">Graphics</label>
           <select id="set-graphics">
+            <option value="AUTO" selected>Auto</option>
             <option value="LOW">Low</option>
-            <option value="BALANCED" selected>Balanced</option>
+            <option value="BALANCED">Medium</option>
             <option value="HIGH">High</option>
           </select>
         </div>

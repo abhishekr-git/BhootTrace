@@ -129,6 +129,12 @@ python3 -m venv .venv
 | Settings | Gear button (top right): sound, volume, subtitles, reduced effects, graphics quality | Tap | Tab to the gear, Esc closes |
 
 Every object you can use has a glowing rim and a short callout saying what to do and why. If you stay idle, hints appear after about 5, 10 and 15 seconds. They never complete an action for you.
+### Graphics quality
+The Graphics control in the settings panel offers **Auto** (the default), **Low**, **Medium** and **High**, and applies as soon as you pick one.
+- **Medium, Low, High** are fixed presets and never change by themselves.
+- **Auto** on a desktop is Medium. On a phone or tablet it starts lighter (smaller canvas buffer, smaller shadow map, no anti-aliasing, thinner rain and dust) and then watches the frame rate: it lowers the canvas resolution when the game runs below about 30 frames per second, raises it again after a long calm spell, and drops to a lighter tier only if the lowest resolution is still too slow. Only the 3D canvas is scaled; text and buttons stay sharp.
+- Anti-aliasing and texture detail are set when the page loads, so they follow a change after the next reload.
+- A hidden tab stops drawing and suspends the sound until it is shown again.
 
 ## How it works
 
@@ -202,11 +208,14 @@ Run these from the repository root.
 | Backend (unittest and Hypothesis property tests) | `cd bhoottrace && ../.venv/bin/python -m unittest discover -s tests` |
 | Story engine and frontend modules (Node built-in test runner) | `node --test 'bhoottrace/tests_js/*.test.mjs'` |
 | Browser end to end (Chrome over DevTools, no npm packages) | `node bhoottrace/browser_check/check_scene_3d.mjs` |
+| Graphics quality (Auto, presets, live changes, hidden tab; Chrome over DevTools) | `node bhoottrace/browser_check/check_quality.mjs` |
+| Mobile layout, camera framing and touch (emulated phones, both story branches played by touch; about 20 minutes) | `node bhoottrace/browser_check/check_responsive.mjs` (`--matrix`, `--cold`, `--play=4A@390x844`) |
+| Mobile performance probe (diagnostic, emulated device, not a pass/fail check) | `node bhoottrace/browser_check/measure_perf.mjs out.json desktop mobile4x` |
 | Original reference behaviour | `.venv/bin/python guestbook.py --verify --rounds 5` |
 
 Quote the glob in the Node command. A bare folder path fails on Node 22.14.
 
-At the last full run these reported 74 backend tests, 376 Node tests and 90 browser checks (one optional timing run skipped) all passing. Results are recorded in [`docs/QA_REPORT.md`](docs/QA_REPORT.md).
+At the last full run these reported 74 backend tests, 410 Node tests, 90 browser checks (one optional timing run skipped), 16 graphics-quality checks and 348 mobile layout and touch checks (emulated phones), all passing. Results are recorded in [`docs/QA_REPORT.md`](docs/QA_REPORT.md).
 
 The test servers use temporary databases and OS-chosen ports, never `bhoottrace.sqlite` or port 8000. Open the game with `?qa=1` to expose a `window.__bhoot` inspection object used by the browser checks.
 

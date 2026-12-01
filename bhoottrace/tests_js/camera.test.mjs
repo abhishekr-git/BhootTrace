@@ -352,3 +352,22 @@ test('portraitPose: unchanged at 16:9, keeps the designed horizontal FOV on a ph
     for (let i = 0; i < 3; i++) assert.ok(phone.position[i] >= ROOM_LIMITS.min[i] && phone.position[i] <= ROOM_LIMITS.max[i], name);
   }
 });
+
+// --- the blend the renderer frames a narrow window with (mobile pass 2) ---------------------------------------
+test('pose().blend names the anchors a pose lies between: { to } once arrived, { from, to, t } while moving', async () => {
+  const { createCameraDirector } = await import('../static/camera-director.js');
+  const cam = createCameraDirector({});
+  cam.startOpeningDolly({ reducedMotion: true });
+  assert.deepEqual(cam.pose().blend, { to: 'OPENING' });
+  cam.moveTo('DESK');
+  const early = cam.update(0.2).blend;
+  assert.equal(early.from, 'OPENING');
+  assert.equal(early.to, 'DESK');
+  assert.ok(early.t > 0 && early.t < 1, String(early.t));
+  const later = cam.update(0.3).blend;
+  assert.ok(later.t > early.t);
+  cam.update(5);
+  assert.deepEqual(cam.pose().blend, { to: 'DESK' });
+  cam.moveTo('BELL', { reducedMotion: true }); // a cut
+  assert.deepEqual(cam.pose().blend, { to: 'BELL' });
+});

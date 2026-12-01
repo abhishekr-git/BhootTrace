@@ -1,0 +1,2578 @@
+{
+ "desktop": {
+  "name": "desktop",
+  "label": "desktop 1920x1080, dpr 1, no throttle",
+  "width": 1920,
+  "height": 1080,
+  "dpr": 1,
+  "mobile": false,
+  "throttle": 1,
+  "windows": {
+   "idle-title": {
+    "seconds": 8,
+    "frames": 1247,
+    "fps": 155.8,
+    "p50": 6.6,
+    "p95": 8.2,
+    "max": 9.3,
+    "rafCallsPerFrame": 1,
+    "jsMsPerFrame": 6.1,
+    "drawCallsPerRender": {
+     "min": 122,
+     "max": 210,
+     "mean": 166
+    },
+    "trianglesPerRender": {
+     "min": 113098,
+     "max": 346896
+    },
+    "renderCalls": 1247,
+    "renderCpuMsPerCall": 6,
+    "mutationsPerSec": 0,
+    "mutationKinds": {
+     "attributes": 0,
+     "childList": 0,
+     "characterData": 0
+    },
+    "topMutationTargets": [],
+    "longTasks": 0,
+    "longTaskMs": 0,
+    "quality": {
+     "preset": "BALANCED",
+     "mode": "AUTO",
+     "pixelRatio": 1,
+     "scale": 1,
+     "buffer": [
+      1920,
+      1080
+     ],
+     "calls": 210,
+     "shadowMap": [
+      [
+       1024,
+       1024
+      ]
+     ],
+     "atmosphere": {
+      "dustMotes": 90,
+      "rainStreaks": 220,
+      "rain": 1,
+      "lightningFlashes": 0
+     }
+    }
+   },
+   "idle-reception": {
+    "seconds": 8,
+    "frames": 1164,
+    "fps": 145.4,
+    "p50": 6.9,
+    "p95": 8.9,
+    "max": 217.6,
+    "rafCallsPerFrame": 1,
+    "jsMsPerFrame": 6.5,
+    "drawCallsPerRender": {
+     "min": 110,
+     "max": 198,
+     "mean": 164.7
+    },
+    "trianglesPerRender": {
+     "min": 92874,
+     "max": 326672
+    },
+    "renderCalls": 1164,
+    "renderCpuMsPerCall": 6.2,
+    "mutationsPerSec": 4.4,
+    "mutationKinds": {
+     "attributes": 22,
+     "childList": 13,
+     "characterData": 0
+    },
+    "topMutationTargets": [
+     [
+      "div[class]",
+      6
+     ],
+     [
+      "div#guide",
+      6
+     ],
+     [
+      "span",
+      2
+     ],
+     [
+      "section[hidden]",
+      2
+     ],
+     [
+      "section[data-reason]",
+      2
+     ]
+    ],
+    "longTasks": 1,
+    "longTaskMs": 210,
+    "quality": {
+     "preset": "BALANCED",
+     "mode": "AUTO",
+     "pixelRatio": 1,
+     "scale": 1,
+     "buffer": [
+      1920,
+      1080
+     ],
+     "calls": 110,
+     "shadowMap": [
+      [
+       1024,
+       1024
+      ]
+     ],
+     "atmosphere": {
+      "dustMotes": 90,
+      "rainStreaks": 220,
+      "rain": 1,
+      "lightningFlashes": 0
+     }
+    }
+   },
+   "apparition": {
+    "seconds": 6,
+    "frames": 1076,
+    "fps": 179.1,
+    "p50": 5.6,
+    "p95": 6.7,
+    "max": 14.3,
+    "rafCallsPerFrame": 1,
+    "jsMsPerFrame": 5.1,
+    "drawCallsPerRender": {
+     "min": 119,
+     "max": 119,
+     "mean": 119
+    },
+    "trianglesPerRender": {
+     "min": 264737,
+     "max": 264737
+    },
+    "renderCalls": 1076,
+    "renderCpuMsPerCall": 4.8,
+    "mutationsPerSec": 8.7,
+    "mutationKinds": {
+     "attributes": 33,
+     "childList": 19,
+     "characterData": 0
+    },
+    "topMutationTargets": [
+     [
+      "div[class]",
+      11
+     ],
+     [
+      "div#guide",
+      8
+     ],
+     [
+      "div#captions",
+      4
+     ],
+     [
+      "section[hidden]",
+      3
+     ],
+     [
+      "section[data-reason]",
+      3
+     ]
+    ],
+    "longTasks": 0,
+    "longTaskMs": 0,
+    "quality": {
+     "preset": "BALANCED",
+     "mode": "AUTO",
+     "pixelRatio": 1,
+     "scale": 1,
+     "buffer": [
+      1920,
+      1080
+     ],
+     "calls": 119,
+     "shadowMap": [
+      [
+       1024,
+       1024
+      ]
+     ],
+     "atmosphere": {
+      "dustMotes": 90,
+      "rainStreaks": 220,
+      "rain": 1,
+      "lightningFlashes": 0
+     }
+    },
+    "atState": "APPARITION_MANIFESTED"
+   },
+   "bhoot-vision": {
+    "seconds": 6,
+    "frames": 775,
+    "fps": 129.1,
+    "p50": 7.7,
+    "p95": 9.3,
+    "max": 15.8,
+    "rafCallsPerFrame": 1,
+    "jsMsPerFrame": 7.1,
+    "drawCallsPerRender": {
+     "min": 201,
+     "max": 201,
+     "mean": 201
+    },
+    "trianglesPerRender": {
+     "min": 327118,
+     "max": 327118
+    },
+    "renderCalls": 775,
+    "renderCpuMsPerCall": 6.5,
+    "mutationsPerSec": 268.9,
+    "mutationKinds": {
+     "attributes": 1614,
+     "childList": 1,
+     "characterData": 0
+    },
+    "topMutationTargets": [
+     [
+      "div[style]",
+      1612
+     ],
+     [
+      "div#subtitles[hidden]",
+      1
+     ],
+     [
+      "div#subtitles",
+      1
+     ],
+     [
+      "div#subtitles[data-line]",
+      1
+     ]
+    ],
+    "longTasks": 0,
+    "longTaskMs": 0,
+    "quality": {
+     "preset": "BALANCED",
+     "mode": "AUTO",
+     "pixelRatio": 1,
+     "scale": 1,
+     "buffer": [
+      1920,
+      1080
+     ],
+     "calls": 201,
+     "shadowMap": [
+      [
+       1024,
+       1024
+      ]
+     ],
+     "atmosphere": {
+      "dustMotes": 90,
+      "rainStreaks": 220,
+      "rain": 1,
+      "lightningFlashes": 0
+     }
+    },
+    "atState": "REALITY_REVEAL"
+   },
+   "dawn": {
+    "seconds": 6,
+    "frames": 775,
+    "fps": 128.9,
+    "p50": 7.7,
+    "p95": 9.2,
+    "max": 10.8,
+    "rafCallsPerFrame": 1,
+    "jsMsPerFrame": 7.3,
+    "drawCallsPerRender": {
+     "min": 227,
+     "max": 227,
+     "mean": 227
+    },
+    "trianglesPerRender": {
+     "min": 349500,
+     "max": 349500
+    },
+    "renderCalls": 775,
+    "renderCpuMsPerCall": 7,
+    "mutationsPerSec": 8.5,
+    "mutationKinds": {
+     "attributes": 39,
+     "childList": 12,
+     "characterData": 0
+    },
+    "topMutationTargets": [
+     [
+      "button",
+      6
+     ],
+     [
+      "button[aria-disabled]",
+      6
+     ],
+     [
+      "button[data-kind]",
+      6
+     ],
+     [
+      "button[data-target]",
+      6
+     ],
+     [
+      "div#captions",
+      6
+     ]
+    ],
+    "longTasks": 0,
+    "longTaskMs": 0,
+    "quality": {
+     "preset": "BALANCED",
+     "mode": "AUTO",
+     "pixelRatio": 1,
+     "scale": 1,
+     "buffer": [
+      1920,
+      1080
+     ],
+     "calls": 227,
+     "shadowMap": [
+      [
+       1024,
+       1024
+      ]
+     ],
+     "atmosphere": {
+      "dustMotes": 90,
+      "rainStreaks": 220,
+      "rain": 0,
+      "lightningFlashes": 1
+     }
+    },
+    "atState": "CASE_COMPLETE"
+   }
+  },
+  "enterReadyMs": 1173,
+  "loadEventMs": 224,
+  "load": {
+   "domContentLoadedMs": 185,
+   "loadEventMs": 186,
+   "resources": 30,
+   "encodedBytes": 3116892,
+   "decodedBytes": 3116892,
+   "byKind": {
+    "app": {
+     "n": 27,
+     "bytes": 983178
+    },
+    "api": {
+     "n": 1,
+     "bytes": 15
+    },
+    "vendor": {
+     "n": 2,
+     "bytes": 2133699
+    }
+   },
+   "firstFrameMs": 1047,
+   "apiTimings": [
+    {
+     "url": "/api/health",
+     "durationMs": 22.2,
+     "ttfbMs": 20.1
+    }
+   ]
+  },
+  "facts": {
+   "glRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+   "webgl2": true,
+   "antialiasContext": true,
+   "devicePixelRatio": 1,
+   "hardwareConcurrency": 8,
+   "deviceMemory": 8,
+   "pointerCoarse": false,
+   "hoverNone": false,
+   "maxTouchPoints": 0,
+   "uaMobile": false,
+   "screen": [
+    800,
+    600
+   ],
+   "innerSize": [
+    1920,
+    1080
+   ],
+   "canvasCss": [
+    1920,
+    1080
+   ],
+   "drawingBuffer": [
+    1920,
+    1080
+   ],
+   "drawingBufferPixels": 2073600,
+   "stored": null,
+   "sceneReport": {
+    "preset": "BALANCED",
+    "qualityMode": "AUTO",
+    "pixelRatio": 1,
+    "pixelRatioCap": 1.5,
+    "resolutionScale": 1,
+    "drawingBufferSize": [
+     1920,
+     1080
+    ],
+    "shadowsEnabled": true,
+    "shadowMapSizes": [
+     [
+      1024,
+      1024
+     ]
+    ],
+    "lights": [
+     [
+      "lamp",
+      "PointLight",
+      true,
+      [
+       1024,
+       1024
+      ]
+     ],
+     [
+      "window",
+      "SpotLight",
+      false,
+      null
+     ],
+     [
+      "lantern",
+      "PointLight",
+      false,
+      null
+     ],
+     [
+      "mirror",
+      "PointLight",
+      false,
+      null
+     ],
+     [
+      "hemisphere",
+      "HemisphereLight",
+      false,
+      null
+     ]
+    ],
+    "info": {
+     "calls": 122,
+     "triangles": 113098,
+     "geometries": 119,
+     "textures": 64,
+     "programs": 22
+    },
+    "atmosphere": {
+     "dustMotes": 90,
+     "rainStreaks": 220,
+     "rain": 1,
+     "lightningFlashes": 0
+    },
+    "shadowEvery": 2,
+    "adaptation": {
+     "adaptive": false,
+     "mobile": false,
+     "reasons": [],
+     "tier": 0,
+     "controller": null,
+     "log": []
+    }
+   },
+   "shadowAutoUpdate": false,
+   "shadowType": 1,
+   "cpuProbeMs": 5,
+   "postProcessing": "none (renderer.render straight to the canvas; no EffectComposer in the code)",
+   "transparentVisible": 72,
+   "transparentNames": [
+    "posts:contactShadow",
+    "windowGlass:rainGlass",
+    "desk:contactShadow",
+    "chair:contactShadow",
+    "keyRack:contactShadow",
+    "notes:contactShadow",
+    "clockGlass:glass",
+    "clock:contactShadow",
+    "calendar:contactShadow",
+    "mirror:contactShadow",
+    "lampChimney:glass",
+    "lampFlame"
+   ],
+   "atmosphereChildren": [
+    [
+     "dustMotes",
+     "Points",
+     true,
+     90
+    ],
+    [
+     "rainStreaks",
+     "LineSegments",
+     true,
+     440
+    ]
+   ],
+   "renderInfo": {
+    "calls": 122,
+    "triangles": 113098,
+    "geometries": 119,
+    "textures": 64
+   }
+  },
+  "factsInPlay": {
+   "glRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+   "webgl2": true,
+   "antialiasContext": true,
+   "devicePixelRatio": 1,
+   "hardwareConcurrency": 8,
+   "deviceMemory": 8,
+   "pointerCoarse": false,
+   "hoverNone": false,
+   "maxTouchPoints": 0,
+   "uaMobile": false,
+   "screen": [
+    800,
+    600
+   ],
+   "innerSize": [
+    1920,
+    1080
+   ],
+   "canvasCss": [
+    1920,
+    1080
+   ],
+   "drawingBuffer": [
+    1920,
+    1080
+   ],
+   "drawingBufferPixels": 2073600,
+   "stored": null,
+   "sceneReport": {
+    "preset": "BALANCED",
+    "qualityMode": "AUTO",
+    "pixelRatio": 1,
+    "pixelRatioCap": 1.5,
+    "resolutionScale": 1,
+    "drawingBufferSize": [
+     1920,
+     1080
+    ],
+    "shadowsEnabled": true,
+    "shadowMapSizes": [
+     [
+      1024,
+      1024
+     ]
+    ],
+    "lights": [
+     [
+      "lamp",
+      "PointLight",
+      true,
+      [
+       1024,
+       1024
+      ]
+     ],
+     [
+      "window",
+      "SpotLight",
+      false,
+      null
+     ],
+     [
+      "lantern",
+      "PointLight",
+      false,
+      null
+     ],
+     [
+      "mirror",
+      "PointLight",
+      false,
+      null
+     ],
+     [
+      "hemisphere",
+      "HemisphereLight",
+      false,
+      null
+     ]
+    ],
+    "info": {
+     "calls": 198,
+     "triangles": 326672,
+     "geometries": 121,
+     "textures": 64,
+     "programs": 24
+    },
+    "atmosphere": {
+     "dustMotes": 90,
+     "rainStreaks": 220,
+     "rain": 1,
+     "lightningFlashes": 0
+    },
+    "shadowEvery": 2,
+    "adaptation": {
+     "adaptive": false,
+     "mobile": false,
+     "reasons": [],
+     "tier": 0,
+     "controller": null,
+     "log": []
+    }
+   },
+   "shadowAutoUpdate": false,
+   "shadowType": 1,
+   "cpuProbeMs": 6.4,
+   "postProcessing": "none (renderer.render straight to the canvas; no EffectComposer in the code)",
+   "transparentVisible": 80,
+   "transparentNames": [
+    "posts:contactShadow",
+    "windowGlass:rainGlass",
+    "desk:contactShadow",
+    "chair:contactShadow",
+    "keyRack:contactShadow",
+    "notes:contactShadow",
+    "clockGlass:glass",
+    "clock:contactShadow",
+    "calendar:contactShadow",
+    "mirror:contactShadow",
+    "lampChimney:glass",
+    "lampFlame"
+   ],
+   "atmosphereChildren": [
+    [
+     "dustMotes",
+     "Points",
+     true,
+     90
+    ],
+    [
+     "rainStreaks",
+     "LineSegments",
+     true,
+     440
+    ]
+   ],
+   "renderInfo": {
+    "calls": 198,
+    "triangles": 326672,
+    "geometries": 121,
+    "textures": 64
+   }
+  },
+  "factsAt": {
+   "apparition": {
+    "calls": 119,
+    "triangles": 264737,
+    "geometries": 147,
+    "textures": 68
+   },
+   "bhoot-vision": {
+    "calls": 201,
+    "triangles": 327118,
+    "geometries": 149,
+    "textures": 69
+   },
+   "dawn": {
+    "calls": 227,
+    "triangles": 349500,
+    "geometries": 158,
+    "textures": 71
+   }
+  },
+  "driver": "reached CASE_COMPLETE",
+  "adaptationLog": {
+   "adaptive": false,
+   "mobile": false,
+   "reasons": [],
+   "tier": 0,
+   "state": null,
+   "log": []
+  },
+  "storyRequests": [
+   {
+    "method": "createScenario",
+    "ms": null,
+    "keys": "method,args,at"
+   },
+   {
+    "method": "issueSlip",
+    "ms": null,
+    "keys": "method,args,at"
+   },
+   {
+    "method": "checkIn",
+    "ms": null,
+    "keys": "method,args,at"
+   },
+   {
+    "method": "trace",
+    "ms": null,
+    "keys": "method,args,at"
+   },
+   {
+    "method": "issueSlip",
+    "ms": null,
+    "keys": "method,args,at"
+   },
+   {
+    "method": "checkIn",
+    "ms": null,
+    "keys": "method,args,at"
+   },
+   {
+    "method": "carbon",
+    "ms": null,
+    "keys": "method,args,at"
+   },
+   {
+    "method": "trace",
+    "ms": null,
+    "keys": "method,args,at"
+   },
+   {
+    "method": "carbon",
+    "ms": null,
+    "keys": "method,args,at"
+   },
+   {
+    "method": "createScenario",
+    "ms": null,
+    "keys": "method,args,at"
+   },
+   {
+    "method": "issueSlip",
+    "ms": null,
+    "keys": "method,args,at"
+   },
+   {
+    "method": "checkIn",
+    "ms": null,
+    "keys": "method,args,at"
+   }
+  ],
+  "apiAfterStory": [
+   {
+    "url": "/api/health",
+    "durationMs": 22.2
+   },
+   {
+    "url": "/api/scenarios",
+    "durationMs": 9.2
+   },
+   {
+    "url": "/api/slips?scenario=1",
+    "durationMs": 9.5
+   },
+   {
+    "url": "/api/check-in?scenario=1",
+    "durationMs": 14.1
+   },
+   {
+    "url": "/api/trace?page=96ab1a9a-38b2-4ec7-a22e-",
+    "durationMs": 7.7
+   },
+   {
+    "url": "/api/slips?scenario=1",
+    "durationMs": 11.3
+   },
+   {
+    "url": "/api/check-in?scenario=1",
+    "durationMs": 14.2
+   },
+   {
+    "url": "/api/carbon?page=96ab1a9a-38b2-4ec7-a22e",
+    "durationMs": 11.2
+   },
+   {
+    "url": "/api/trace?page=96ab1a9a-38b2-4ec7-a22e-",
+    "durationMs": 5.2
+   },
+   {
+    "url": "/api/carbon?page=96ab1a9a-38b2-4ec7-a22e",
+    "durationMs": 6.3
+   },
+   {
+    "url": "/api/scenarios",
+    "durationMs": 10.5
+   },
+   {
+    "url": "/api/slips?scenario=1",
+    "durationMs": 8.7
+   },
+   {
+    "url": "/api/check-in?scenario=1",
+    "durationMs": 13.5
+   },
+   {
+    "url": "/api/trace?page=a1860b3a-4961-4173-92fc-",
+    "durationMs": 6.9
+   },
+   {
+    "url": "/api/check-in?scenario=1",
+    "durationMs": 13.4
+   },
+   {
+    "url": "/api/verify?page=a1860b3a-4961-4173-92fc",
+    "durationMs": 8.9
+   }
+  ],
+  "exceptions": [],
+  "consoleErrors": []
+ },
+ "mobile4x": {
+  "name": "mobile4x",
+  "label": "mobile 412x915, dpr 2.625, touch, CPU 4x",
+  "width": 412,
+  "height": 915,
+  "dpr": 2.625,
+  "mobile": true,
+  "throttle": 4,
+  "windows": {
+   "idle-title": {
+    "seconds": 8,
+    "frames": 2305,
+    "fps": 288,
+    "p50": 3.4,
+    "p95": 5,
+    "max": 13.3,
+    "rafCallsPerFrame": 1,
+    "jsMsPerFrame": 2.6,
+    "drawCallsPerRender": {
+     "min": 79,
+     "max": 167,
+     "mean": 101
+    },
+    "trianglesPerRender": {
+     "min": 84560,
+     "max": 318358
+    },
+    "renderCalls": 2305,
+    "renderCpuMsPerCall": 2.5,
+    "mutationsPerSec": 0.2,
+    "mutationKinds": {
+     "attributes": 2,
+     "childList": 0,
+     "characterData": 0
+    },
+    "topMutationTargets": [
+     [
+      "canvas#scene[width]",
+      1
+     ],
+     [
+      "canvas#scene[height]",
+      1
+     ]
+    ],
+    "longTasks": 0,
+    "longTaskMs": 0,
+    "quality": {
+     "preset": "BALANCED",
+     "mode": "AUTO",
+     "pixelRatio": 1.2,
+     "scale": 0.8,
+     "buffer": [
+      494,
+      1098
+     ],
+     "calls": 78,
+     "shadowMap": [
+      [
+       512,
+       512
+      ]
+     ],
+     "atmosphere": {
+      "dustMotes": 45,
+      "rainStreaks": 110,
+      "rain": 1,
+      "lightningFlashes": 0
+     }
+    }
+   },
+   "idle-reception": {
+    "seconds": 8,
+    "frames": 1672,
+    "fps": 208.8,
+    "p50": 4.7,
+    "p95": 6.2,
+    "max": 18.9,
+    "rafCallsPerFrame": 1,
+    "jsMsPerFrame": 3.9,
+    "drawCallsPerRender": {
+     "min": 107,
+     "max": 195,
+     "mean": 151.8
+    },
+    "trianglesPerRender": {
+     "min": 105992,
+     "max": 339790
+    },
+    "renderCalls": 1672,
+    "renderCpuMsPerCall": 3.2,
+    "mutationsPerSec": 5,
+    "mutationKinds": {
+     "attributes": 27,
+     "childList": 13,
+     "characterData": 0
+    },
+    "topMutationTargets": [
+     [
+      "div[class]",
+      6
+     ],
+     [
+      "div#guide",
+      6
+     ],
+     [
+      "span",
+      2
+     ],
+     [
+      "section[hidden]",
+      2
+     ],
+     [
+      "section[data-reason]",
+      2
+     ]
+    ],
+    "longTasks": 0,
+    "longTaskMs": 0,
+    "quality": {
+     "preset": "BALANCED",
+     "mode": "AUTO",
+     "pixelRatio": 1.5,
+     "scale": 1,
+     "buffer": [
+      618,
+      1372
+     ],
+     "calls": 107,
+     "shadowMap": [
+      [
+       512,
+       512
+      ]
+     ],
+     "atmosphere": {
+      "dustMotes": 45,
+      "rainStreaks": 110,
+      "rain": 1,
+      "lightningFlashes": 0
+     }
+    }
+   },
+   "apparition": {
+    "seconds": 6,
+    "frames": 1163,
+    "fps": 193.7,
+    "p50": 5.1,
+    "p95": 6.9,
+    "max": 17.1,
+    "rafCallsPerFrame": 1,
+    "jsMsPerFrame": 4.3,
+    "drawCallsPerRender": {
+     "min": 172,
+     "max": 172,
+     "mean": 172
+    },
+    "trianglesPerRender": {
+     "min": 296285,
+     "max": 296285
+    },
+    "renderCalls": 1163,
+    "renderCpuMsPerCall": 3.5,
+    "mutationsPerSec": 8.7,
+    "mutationKinds": {
+     "attributes": 33,
+     "childList": 19,
+     "characterData": 0
+    },
+    "topMutationTargets": [
+     [
+      "div[class]",
+      11
+     ],
+     [
+      "div#guide",
+      8
+     ],
+     [
+      "div#captions",
+      4
+     ],
+     [
+      "section[hidden]",
+      3
+     ],
+     [
+      "section[data-reason]",
+      3
+     ]
+    ],
+    "longTasks": 0,
+    "longTaskMs": 0,
+    "quality": {
+     "preset": "BALANCED",
+     "mode": "AUTO",
+     "pixelRatio": 1.5,
+     "scale": 1,
+     "buffer": [
+      618,
+      1372
+     ],
+     "calls": 172,
+     "shadowMap": [
+      [
+       512,
+       512
+      ]
+     ],
+     "atmosphere": {
+      "dustMotes": 45,
+      "rainStreaks": 110,
+      "rain": 1,
+      "lightningFlashes": 0
+     }
+    },
+    "atState": "APPARITION_MANIFESTED"
+   },
+   "bhoot-vision": {
+    "seconds": 6,
+    "frames": 826,
+    "fps": 137.1,
+    "p50": 7.3,
+    "p95": 8.6,
+    "max": 12.5,
+    "rafCallsPerFrame": 1,
+    "jsMsPerFrame": 6,
+    "drawCallsPerRender": {
+     "min": 203,
+     "max": 203,
+     "mean": 203
+    },
+    "trianglesPerRender": {
+     "min": 341076,
+     "max": 341076
+    },
+    "renderCalls": 827,
+    "renderCpuMsPerCall": 4.1,
+    "mutationsPerSec": 267,
+    "mutationKinds": {
+     "attributes": 1608,
+     "childList": 1,
+     "characterData": 0
+    },
+    "topMutationTargets": [
+     [
+      "div[style]",
+      1606
+     ],
+     [
+      "div#subtitles[hidden]",
+      1
+     ],
+     [
+      "div#subtitles",
+      1
+     ],
+     [
+      "div#subtitles[data-line]",
+      1
+     ]
+    ],
+    "longTasks": 0,
+    "longTaskMs": 0,
+    "quality": {
+     "preset": "BALANCED",
+     "mode": "AUTO",
+     "pixelRatio": 1.5,
+     "scale": 1,
+     "buffer": [
+      618,
+      1372
+     ],
+     "calls": 203,
+     "shadowMap": [
+      [
+       512,
+       512
+      ]
+     ],
+     "atmosphere": {
+      "dustMotes": 45,
+      "rainStreaks": 110,
+      "rain": 1,
+      "lightningFlashes": 0
+     }
+    },
+    "atState": "REALITY_REVEAL"
+   },
+   "dawn": {
+    "seconds": 6,
+    "frames": 1068,
+    "fps": 177.9,
+    "p50": 5.7,
+    "p95": 6.5,
+    "max": 11.2,
+    "rafCallsPerFrame": 1,
+    "jsMsPerFrame": 4.9,
+    "drawCallsPerRender": {
+     "min": 220,
+     "max": 220,
+     "mean": 220
+    },
+    "trianglesPerRender": {
+     "min": 348568,
+     "max": 348568
+    },
+    "renderCalls": 1068,
+    "renderCpuMsPerCall": 4.3,
+    "mutationsPerSec": 8.5,
+    "mutationKinds": {
+     "attributes": 39,
+     "childList": 12,
+     "characterData": 0
+    },
+    "topMutationTargets": [
+     [
+      "button",
+      6
+     ],
+     [
+      "button[aria-disabled]",
+      6
+     ],
+     [
+      "button[data-kind]",
+      6
+     ],
+     [
+      "button[data-target]",
+      6
+     ],
+     [
+      "div#captions",
+      6
+     ]
+    ],
+    "longTasks": 0,
+    "longTaskMs": 0,
+    "quality": {
+     "preset": "BALANCED",
+     "mode": "AUTO",
+     "pixelRatio": 1.5,
+     "scale": 1,
+     "buffer": [
+      618,
+      1372
+     ],
+     "calls": 220,
+     "shadowMap": [
+      [
+       512,
+       512
+      ]
+     ],
+     "atmosphere": {
+      "dustMotes": 45,
+      "rainStreaks": 110,
+      "rain": 0,
+      "lightningFlashes": 1
+     }
+    },
+    "atState": "CASE_COMPLETE"
+   }
+  },
+  "enterReadyMs": 3152,
+  "loadEventMs": 317,
+  "load": {
+   "domContentLoadedMs": 288,
+   "loadEventMs": 293,
+   "resources": 30,
+   "encodedBytes": 3116892,
+   "decodedBytes": 3116892,
+   "byKind": {
+    "app": {
+     "n": 27,
+     "bytes": 983178
+    },
+    "api": {
+     "n": 1,
+     "bytes": 15
+    },
+    "vendor": {
+     "n": 2,
+     "bytes": 2133699
+    }
+   },
+   "firstFrameMs": 2821,
+   "apiTimings": [
+    {
+     "url": "/api/health",
+     "durationMs": 3.5,
+     "ttfbMs": 2
+    }
+   ]
+  },
+  "facts": {
+   "glRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+   "webgl2": true,
+   "antialiasContext": false,
+   "devicePixelRatio": 2.625,
+   "hardwareConcurrency": 8,
+   "deviceMemory": 8,
+   "pointerCoarse": true,
+   "hoverNone": true,
+   "maxTouchPoints": 5,
+   "uaMobile": true,
+   "screen": [
+    412,
+    915
+   ],
+   "innerSize": [
+    412,
+    915
+   ],
+   "canvasCss": [
+    412,
+    915
+   ],
+   "drawingBuffer": [
+    432,
+    960
+   ],
+   "drawingBufferPixels": 414720,
+   "stored": null,
+   "sceneReport": {
+    "preset": "BALANCED",
+    "qualityMode": "AUTO",
+    "pixelRatio": 1.05,
+    "pixelRatioCap": 1.5,
+    "resolutionScale": 0.7,
+    "drawingBufferSize": [
+     432,
+     960
+    ],
+    "shadowsEnabled": true,
+    "shadowMapSizes": [
+     [
+      512,
+      512
+     ]
+    ],
+    "lights": [
+     [
+      "lamp",
+      "PointLight",
+      true,
+      [
+       512,
+       512
+      ]
+     ],
+     [
+      "window",
+      "SpotLight",
+      false,
+      null
+     ],
+     [
+      "lantern",
+      "PointLight",
+      false,
+      null
+     ],
+     [
+      "mirror",
+      "PointLight",
+      false,
+      null
+     ],
+     [
+      "hemisphere",
+      "HemisphereLight",
+      false,
+      null
+     ]
+    ],
+    "info": {
+     "calls": 167,
+     "triangles": 318358,
+     "geometries": 103,
+     "textures": 56,
+     "programs": 19
+    },
+    "atmosphere": {
+     "dustMotes": 45,
+     "rainStreaks": 110,
+     "rain": 1,
+     "lightningFlashes": 0
+    },
+    "shadowEvery": 4,
+    "adaptation": {
+     "adaptive": true,
+     "mobile": true,
+     "reasons": [
+      "pointer:coarse",
+      "uaData.mobile",
+      "small-screen"
+     ],
+     "tier": 0,
+     "controller": {
+      "scale": 0.7,
+      "tier": 0,
+      "medianMs": null,
+      "ceiling": 1,
+      "frames": 0
+     },
+     "log": [
+      {
+       "at": 4196,
+       "kind": "reset:ready",
+       "scale": 0.7,
+       "tier": 0,
+       "medianMs": null
+      }
+     ]
+    }
+   },
+   "shadowAutoUpdate": false,
+   "shadowType": 1,
+   "cpuProbeMs": 23.8,
+   "postProcessing": "none (renderer.render straight to the canvas; no EffectComposer in the code)",
+   "transparentVisible": 72,
+   "transparentNames": [
+    "posts:contactShadow",
+    "windowGlass:rainGlass",
+    "desk:contactShadow",
+    "chair:contactShadow",
+    "keyRack:contactShadow",
+    "notes:contactShadow",
+    "clockGlass:glass",
+    "clock:contactShadow",
+    "calendar:contactShadow",
+    "mirror:contactShadow",
+    "lampChimney:glass",
+    "lampFlame"
+   ],
+   "atmosphereChildren": [
+    [
+     "dustMotes",
+     "Points",
+     true,
+     90
+    ],
+    [
+     "rainStreaks",
+     "LineSegments",
+     true,
+     440
+    ]
+   ],
+   "renderInfo": {
+    "calls": 167,
+    "triangles": 318358,
+    "geometries": 103,
+    "textures": 56
+   }
+  },
+  "factsInPlay": {
+   "glRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+   "webgl2": true,
+   "antialiasContext": false,
+   "devicePixelRatio": 2.625,
+   "hardwareConcurrency": 8,
+   "deviceMemory": 8,
+   "pointerCoarse": true,
+   "hoverNone": true,
+   "maxTouchPoints": 5,
+   "uaMobile": true,
+   "screen": [
+    412,
+    915
+   ],
+   "innerSize": [
+    412,
+    915
+   ],
+   "canvasCss": [
+    412,
+    915
+   ],
+   "drawingBuffer": [
+    618,
+    1372
+   ],
+   "drawingBufferPixels": 847896,
+   "stored": null,
+   "sceneReport": {
+    "preset": "BALANCED",
+    "qualityMode": "AUTO",
+    "pixelRatio": 1.5,
+    "pixelRatioCap": 1.5,
+    "resolutionScale": 1,
+    "drawingBufferSize": [
+     618,
+     1372
+    ],
+    "shadowsEnabled": true,
+    "shadowMapSizes": [
+     [
+      512,
+      512
+     ]
+    ],
+    "lights": [
+     [
+      "lamp",
+      "PointLight",
+      true,
+      [
+       512,
+       512
+      ]
+     ],
+     [
+      "window",
+      "SpotLight",
+      false,
+      null
+     ],
+     [
+      "lantern",
+      "PointLight",
+      false,
+      null
+     ],
+     [
+      "mirror",
+      "PointLight",
+      false,
+      null
+     ],
+     [
+      "hemisphere",
+      "HemisphereLight",
+      false,
+      null
+     ]
+    ],
+    "info": {
+     "calls": 195,
+     "triangles": 339790,
+     "geometries": 120,
+     "textures": 61,
+     "programs": 24
+    },
+    "atmosphere": {
+     "dustMotes": 45,
+     "rainStreaks": 110,
+     "rain": 1,
+     "lightningFlashes": 0
+    },
+    "shadowEvery": 4,
+    "adaptation": {
+     "adaptive": true,
+     "mobile": true,
+     "reasons": [
+      "pointer:coarse",
+      "uaData.mobile",
+      "small-screen"
+     ],
+     "tier": 0,
+     "controller": {
+      "scale": 1,
+      "tier": 0,
+      "medianMs": 5.35,
+      "ceiling": 1,
+      "frames": 60
+     },
+     "log": [
+      {
+       "at": 4196,
+       "kind": "reset:ready",
+       "scale": 0.7,
+       "tier": 0,
+       "medianMs": null
+      },
+      {
+       "at": 10534,
+       "kind": "scale-up",
+       "scale": 0.8,
+       "tier": 0,
+       "medianMs": 3.3
+      },
+      {
+       "at": 16692,
+       "kind": "scale-up",
+       "scale": 0.9,
+       "tier": 0,
+       "medianMs": 5.2
+      },
+      {
+       "at": 22915,
+       "kind": "scale-up",
+       "scale": 1,
+       "tier": 0,
+       "medianMs": 5.1
+      }
+     ]
+    }
+   },
+   "shadowAutoUpdate": false,
+   "shadowType": 1,
+   "cpuProbeMs": 19,
+   "postProcessing": "none (renderer.render straight to the canvas; no EffectComposer in the code)",
+   "transparentVisible": 80,
+   "transparentNames": [
+    "posts:contactShadow",
+    "windowGlass:rainGlass",
+    "desk:contactShadow",
+    "chair:contactShadow",
+    "keyRack:contactShadow",
+    "notes:contactShadow",
+    "clockGlass:glass",
+    "clock:contactShadow",
+    "calendar:contactShadow",
+    "mirror:contactShadow",
+    "lampChimney:glass",
+    "lampFlame"
+   ],
+   "atmosphereChildren": [
+    [
+     "dustMotes",
+     "Points",
+     true,
+     90
+    ],
+    [
+     "rainStreaks",
+     "LineSegments",
+     true,
+     440
+    ]
+   ],
+   "renderInfo": {
+    "calls": 195,
+    "triangles": 339790,
+    "geometries": 120,
+    "textures": 61
+   }
+  },
+  "factsAt": {
+   "apparition": {
+    "calls": 172,
+    "triangles": 296285,
+    "geometries": 148,
+    "textures": 68
+   },
+   "bhoot-vision": {
+    "calls": 203,
+    "triangles": 341076,
+    "geometries": 156,
+    "textures": 69
+   },
+   "dawn": {
+    "calls": 220,
+    "triangles": 348568,
+    "geometries": 171,
+    "textures": 72
+   }
+  },
+  "driver": "reached CASE_COMPLETE",
+  "adaptationLog": {
+   "adaptive": true,
+   "mobile": true,
+   "reasons": [
+    "pointer:coarse",
+    "uaData.mobile",
+    "small-screen"
+   ],
+   "tier": 0,
+   "state": {
+    "scale": 1,
+    "tier": 0,
+    "medianMs": 5.6,
+    "ceiling": 1,
+    "frames": 60
+   },
+   "log": [
+    {
+     "at": 4196,
+     "kind": "reset:ready",
+     "scale": 0.7,
+     "tier": 0,
+     "medianMs": null
+    },
+    {
+     "at": 10534,
+     "kind": "scale-up",
+     "scale": 0.8,
+     "tier": 0,
+     "medianMs": 3.3
+    },
+    {
+     "at": 16692,
+     "kind": "scale-up",
+     "scale": 0.9,
+     "tier": 0,
+     "medianMs": 5.2
+    },
+    {
+     "at": 22915,
+     "kind": "scale-up",
+     "scale": 1,
+     "tier": 0,
+     "medianMs": 5.1
+    }
+   ]
+  },
+  "storyRequests": [
+   {
+    "method": "createScenario",
+    "ms": null,
+    "keys": "method,args,at"
+   },
+   {
+    "method": "issueSlip",
+    "ms": null,
+    "keys": "method,args,at"
+   },
+   {
+    "method": "checkIn",
+    "ms": null,
+    "keys": "method,args,at"
+   },
+   {
+    "method": "trace",
+    "ms": null,
+    "keys": "method,args,at"
+   },
+   {
+    "method": "issueSlip",
+    "ms": null,
+    "keys": "method,args,at"
+   },
+   {
+    "method": "checkIn",
+    "ms": null,
+    "keys": "method,args,at"
+   },
+   {
+    "method": "carbon",
+    "ms": null,
+    "keys": "method,args,at"
+   },
+   {
+    "method": "trace",
+    "ms": null,
+    "keys": "method,args,at"
+   },
+   {
+    "method": "carbon",
+    "ms": null,
+    "keys": "method,args,at"
+   },
+   {
+    "method": "createScenario",
+    "ms": null,
+    "keys": "method,args,at"
+   },
+   {
+    "method": "issueSlip",
+    "ms": null,
+    "keys": "method,args,at"
+   },
+   {
+    "method": "checkIn",
+    "ms": null,
+    "keys": "method,args,at"
+   }
+  ],
+  "apiAfterStory": [
+   {
+    "url": "/api/health",
+    "durationMs": 3.5
+   },
+   {
+    "url": "/api/scenarios",
+    "durationMs": 5.8
+   },
+   {
+    "url": "/api/slips?scenario=1",
+    "durationMs": 3.4
+   },
+   {
+    "url": "/api/check-in?scenario=1",
+    "durationMs": 6.1
+   },
+   {
+    "url": "/api/trace?page=52ddef99-0ee0-4926-8913-",
+    "durationMs": 3.1
+   },
+   {
+    "url": "/api/slips?scenario=1",
+    "durationMs": 4.8
+   },
+   {
+    "url": "/api/check-in?scenario=1",
+    "durationMs": 5.3
+   },
+   {
+    "url": "/api/carbon?page=52ddef99-0ee0-4926-8913",
+    "durationMs": 3.7
+   },
+   {
+    "url": "/api/trace?page=52ddef99-0ee0-4926-8913-",
+    "durationMs": 3.6
+   },
+   {
+    "url": "/api/carbon?page=52ddef99-0ee0-4926-8913",
+    "durationMs": 4.5
+   },
+   {
+    "url": "/api/scenarios",
+    "durationMs": 4.9
+   },
+   {
+    "url": "/api/slips?scenario=1",
+    "durationMs": 4.7
+   },
+   {
+    "url": "/api/check-in?scenario=1",
+    "durationMs": 5.4
+   },
+   {
+    "url": "/api/trace?page=4878fe22-a7a8-48e0-a455-",
+    "durationMs": 3
+   },
+   {
+    "url": "/api/check-in?scenario=1",
+    "durationMs": 4.8
+   },
+   {
+    "url": "/api/verify?page=4878fe22-a7a8-48e0-a455",
+    "durationMs": 3.4
+   }
+  ],
+  "exceptions": [],
+  "consoleErrors": []
+ },
+ "mobile4x-low": {
+  "name": "mobile4x-low",
+  "label": "mobile 412x915, dpr 2.625, touch, CPU 4x, stored graphics LOW",
+  "width": 412,
+  "height": 915,
+  "dpr": 2.625,
+  "mobile": true,
+  "throttle": 4,
+  "graphics": "LOW",
+  "windows": {
+   "idle-title": {
+    "seconds": 8,
+    "frames": 3028,
+    "fps": 378.4,
+    "p50": 2.6,
+    "p95": 3.6,
+    "max": 13.1,
+    "rafCallsPerFrame": 1,
+    "jsMsPerFrame": 1.9,
+    "drawCallsPerRender": {
+     "min": 78,
+     "max": 78,
+     "mean": 78
+    },
+    "trianglesPerRender": {
+     "min": 47944,
+     "max": 47944
+    },
+    "renderCalls": 3028,
+    "renderCpuMsPerCall": 1.7,
+    "mutationsPerSec": 0,
+    "mutationKinds": {
+     "attributes": 0,
+     "childList": 0,
+     "characterData": 0
+    },
+    "topMutationTargets": [],
+    "longTasks": 0,
+    "longTaskMs": 0,
+    "quality": {
+     "preset": "LOW",
+     "mode": "LOW",
+     "pixelRatio": 1,
+     "scale": 1,
+     "buffer": [
+      412,
+      915
+     ],
+     "calls": 77,
+     "shadowMap": [],
+     "atmosphere": {
+      "dustMotes": 0,
+      "rainStreaks": 90,
+      "rain": 1,
+      "lightningFlashes": 0
+     }
+    }
+   },
+   "idle-reception": {
+    "seconds": 8,
+    "frames": 2259,
+    "fps": 282.3,
+    "p50": 3.5,
+    "p95": 4.6,
+    "max": 16.9,
+    "rafCallsPerFrame": 1,
+    "jsMsPerFrame": 2.8,
+    "drawCallsPerRender": {
+     "min": 104,
+     "max": 106,
+     "mean": 104.9
+    },
+    "trianglesPerRender": {
+     "min": 65184,
+     "max": 65196
+    },
+    "renderCalls": 2259,
+    "renderCpuMsPerCall": 2.3,
+    "mutationsPerSec": 4.5,
+    "mutationKinds": {
+     "attributes": 23,
+     "childList": 13,
+     "characterData": 0
+    },
+    "topMutationTargets": [
+     [
+      "div[class]",
+      6
+     ],
+     [
+      "div#guide",
+      6
+     ],
+     [
+      "span",
+      2
+     ],
+     [
+      "section[hidden]",
+      2
+     ],
+     [
+      "section[data-reason]",
+      2
+     ]
+    ],
+    "longTasks": 0,
+    "longTaskMs": 0,
+    "quality": {
+     "preset": "LOW",
+     "mode": "LOW",
+     "pixelRatio": 1,
+     "scale": 1,
+     "buffer": [
+      412,
+      915
+     ],
+     "calls": 106,
+     "shadowMap": [],
+     "atmosphere": {
+      "dustMotes": 0,
+      "rainStreaks": 90,
+      "rain": 1,
+      "lightningFlashes": 0
+     }
+    }
+   },
+   "apparition": {
+    "seconds": 6,
+    "frames": 1978,
+    "fps": 329.4,
+    "p50": 2.9,
+    "p95": 4.4,
+    "max": 14.4,
+    "rafCallsPerFrame": 1,
+    "jsMsPerFrame": 2.3,
+    "drawCallsPerRender": {
+     "min": 79,
+     "max": 79,
+     "mean": 79
+    },
+    "trianglesPerRender": {
+     "min": 35551,
+     "max": 35551
+    },
+    "renderCalls": 1978,
+    "renderCpuMsPerCall": 1.8,
+    "mutationsPerSec": 8.7,
+    "mutationKinds": {
+     "attributes": 33,
+     "childList": 19,
+     "characterData": 0
+    },
+    "topMutationTargets": [
+     [
+      "div[class]",
+      11
+     ],
+     [
+      "div#guide",
+      8
+     ],
+     [
+      "div#captions",
+      4
+     ],
+     [
+      "section[hidden]",
+      3
+     ],
+     [
+      "section[data-reason]",
+      3
+     ]
+    ],
+    "longTasks": 0,
+    "longTaskMs": 0,
+    "quality": {
+     "preset": "LOW",
+     "mode": "LOW",
+     "pixelRatio": 1,
+     "scale": 1,
+     "buffer": [
+      412,
+      915
+     ],
+     "calls": 79,
+     "shadowMap": [],
+     "atmosphere": {
+      "dustMotes": 0,
+      "rainStreaks": 90,
+      "rain": 1,
+      "lightningFlashes": 0
+     }
+    },
+    "atState": "APPARITION_MANIFESTED"
+   },
+   "bhoot-vision": {
+    "seconds": 6,
+    "frames": 1210,
+    "fps": 201.5,
+    "p50": 4.9,
+    "p95": 6.1,
+    "max": 13.2,
+    "rafCallsPerFrame": 1,
+    "jsMsPerFrame": 4,
+    "drawCallsPerRender": {
+     "min": 110,
+     "max": 110,
+     "mean": 110
+    },
+    "trianglesPerRender": {
+     "min": 65610,
+     "max": 65610
+    },
+    "renderCalls": 1210,
+    "renderCpuMsPerCall": 2.4,
+    "mutationsPerSec": 233.8,
+    "mutationKinds": {
+     "attributes": 1403,
+     "childList": 1,
+     "characterData": 0
+    },
+    "topMutationTargets": [
+     [
+      "div[style]",
+      1401
+     ],
+     [
+      "div#subtitles[hidden]",
+      1
+     ],
+     [
+      "div#subtitles",
+      1
+     ],
+     [
+      "div#subtitles[data-line]",
+      1
+     ]
+    ],
+    "longTasks": 0,
+    "longTaskMs": 0,
+    "quality": {
+     "preset": "LOW",
+     "mode": "LOW",
+     "pixelRatio": 1,
+     "scale": 1,
+     "buffer": [
+      412,
+      915
+     ],
+     "calls": 110,
+     "shadowMap": [],
+     "atmosphere": {
+      "dustMotes": 0,
+      "rainStreaks": 90,
+      "rain": 1,
+      "lightningFlashes": 0
+     }
+    },
+    "atState": "REALITY_REVEAL"
+   },
+   "dawn": {
+    "seconds": 6,
+    "frames": 1588,
+    "fps": 264.6,
+    "p50": 3.8,
+    "p95": 4.7,
+    "max": 11.3,
+    "rafCallsPerFrame": 1,
+    "jsMsPerFrame": 3.1,
+    "drawCallsPerRender": {
+     "min": 126,
+     "max": 126,
+     "mean": 126
+    },
+    "trianglesPerRender": {
+     "min": 70542,
+     "max": 70542
+    },
+    "renderCalls": 1588,
+    "renderCpuMsPerCall": 2.6,
+    "mutationsPerSec": 8.5,
+    "mutationKinds": {
+     "attributes": 39,
+     "childList": 12,
+     "characterData": 0
+    },
+    "topMutationTargets": [
+     [
+      "button",
+      6
+     ],
+     [
+      "button[aria-disabled]",
+      6
+     ],
+     [
+      "button[data-kind]",
+      6
+     ],
+     [
+      "button[data-target]",
+      6
+     ],
+     [
+      "div#captions",
+      6
+     ]
+    ],
+    "longTasks": 0,
+    "longTaskMs": 0,
+    "quality": {
+     "preset": "LOW",
+     "mode": "LOW",
+     "pixelRatio": 1,
+     "scale": 1,
+     "buffer": [
+      412,
+      915
+     ],
+     "calls": 126,
+     "shadowMap": [],
+     "atmosphere": {
+      "dustMotes": 0,
+      "rainStreaks": 90,
+      "rain": 0,
+      "lightningFlashes": 1
+     }
+    },
+    "atState": "CASE_COMPLETE"
+   }
+  },
+  "enterReadyMs": 1434,
+  "loadEventMs": 221,
+  "load": {
+   "domContentLoadedMs": 202,
+   "loadEventMs": 206,
+   "resources": 30,
+   "encodedBytes": 3116892,
+   "decodedBytes": 3116892,
+   "byKind": {
+    "app": {
+     "n": 27,
+     "bytes": 983178
+    },
+    "api": {
+     "n": 1,
+     "bytes": 15
+    },
+    "vendor": {
+     "n": 2,
+     "bytes": 2133699
+    }
+   },
+   "firstFrameMs": 1190,
+   "apiTimings": [
+    {
+     "url": "/api/health",
+     "durationMs": 2.6,
+     "ttfbMs": 1.5
+    }
+   ]
+  },
+  "facts": {
+   "glRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+   "webgl2": true,
+   "antialiasContext": false,
+   "devicePixelRatio": 2.625,
+   "hardwareConcurrency": 8,
+   "deviceMemory": 8,
+   "pointerCoarse": true,
+   "hoverNone": true,
+   "maxTouchPoints": 5,
+   "uaMobile": true,
+   "screen": [
+    412,
+    915
+   ],
+   "innerSize": [
+    412,
+    915
+   ],
+   "canvasCss": [
+    412,
+    915
+   ],
+   "drawingBuffer": [
+    412,
+    915
+   ],
+   "drawingBufferPixels": 376980,
+   "stored": "{\"graphics\":\"LOW\",\"gfxV\":2}",
+   "sceneReport": {
+    "preset": "LOW",
+    "qualityMode": "LOW",
+    "pixelRatio": 1,
+    "pixelRatioCap": 1,
+    "resolutionScale": 1,
+    "drawingBufferSize": [
+     412,
+     915
+    ],
+    "shadowsEnabled": false,
+    "shadowMapSizes": [],
+    "lights": [
+     [
+      "lamp",
+      "PointLight",
+      false,
+      null
+     ],
+     [
+      "window",
+      "SpotLight",
+      false,
+      null
+     ],
+     [
+      "lantern",
+      "PointLight",
+      false,
+      null
+     ],
+     [
+      "mirror",
+      "PointLight",
+      false,
+      null
+     ],
+     [
+      "hemisphere",
+      "HemisphereLight",
+      false,
+      null
+     ]
+    ],
+    "info": {
+     "calls": 78,
+     "triangles": 47944,
+     "geometries": 75,
+     "textures": 53,
+     "programs": 14
+    },
+    "atmosphere": {
+     "dustMotes": 0,
+     "rainStreaks": 90,
+     "rain": 1,
+     "lightningFlashes": 0
+    },
+    "shadowEvery": 2,
+    "adaptation": {
+     "adaptive": false,
+     "mobile": true,
+     "reasons": [
+      "pointer:coarse",
+      "uaData.mobile",
+      "small-screen"
+     ],
+     "tier": 0,
+     "controller": null,
+     "log": []
+    }
+   },
+   "shadowAutoUpdate": false,
+   "shadowType": 1,
+   "cpuProbeMs": 17.9,
+   "postProcessing": "none (renderer.render straight to the canvas; no EffectComposer in the code)",
+   "transparentVisible": 71,
+   "transparentNames": [
+    "posts:contactShadow",
+    "windowGlass:rainGlass",
+    "desk:contactShadow",
+    "chair:contactShadow",
+    "keyRack:contactShadow",
+    "notes:contactShadow",
+    "clockGlass:glass",
+    "clock:contactShadow",
+    "calendar:contactShadow",
+    "mirror:contactShadow",
+    "lampChimney:glass",
+    "lampFlame"
+   ],
+   "atmosphereChildren": [
+    [
+     "rainStreaks",
+     "LineSegments",
+     true,
+     180
+    ]
+   ],
+   "renderInfo": {
+    "calls": 78,
+    "triangles": 47944,
+    "geometries": 75,
+    "textures": 53
+   }
+  },
+  "factsInPlay": {
+   "glRenderer": "ANGLE (Apple, ANGLE Metal Renderer: Apple M1, Unspecified Version)",
+   "webgl2": true,
+   "antialiasContext": false,
+   "devicePixelRatio": 2.625,
+   "hardwareConcurrency": 8,
+   "deviceMemory": 8,
+   "pointerCoarse": true,
+   "hoverNone": true,
+   "maxTouchPoints": 5,
+   "uaMobile": true,
+   "screen": [
+    412,
+    915
+   ],
+   "innerSize": [
+    412,
+    915
+   ],
+   "canvasCss": [
+    412,
+    915
+   ],
+   "drawingBuffer": [
+    412,
+    915
+   ],
+   "drawingBufferPixels": 376980,
+   "stored": "{\"graphics\":\"LOW\",\"gfxV\":2}",
+   "sceneReport": {
+    "preset": "LOW",
+    "qualityMode": "LOW",
+    "pixelRatio": 1,
+    "pixelRatioCap": 1,
+    "resolutionScale": 1,
+    "drawingBufferSize": [
+     412,
+     915
+    ],
+    "shadowsEnabled": false,
+    "shadowMapSizes": [],
+    "lights": [
+     [
+      "lamp",
+      "PointLight",
+      false,
+      null
+     ],
+     [
+      "window",
+      "SpotLight",
+      false,
+      null
+     ],
+     [
+      "lantern",
+      "PointLight",
+      false,
+      null
+     ],
+     [
+      "mirror",
+      "PointLight",
+      false,
+      null
+     ],
+     [
+      "hemisphere",
+      "HemisphereLight",
+      false,
+      null
+     ]
+    ],
+    "info": {
+     "calls": 106,
+     "triangles": 65196,
+     "geometries": 116,
+     "textures": 58,
+     "programs": 19
+    },
+    "atmosphere": {
+     "dustMotes": 0,
+     "rainStreaks": 90,
+     "rain": 1,
+     "lightningFlashes": 0
+    },
+    "shadowEvery": 2,
+    "adaptation": {
+     "adaptive": false,
+     "mobile": true,
+     "reasons": [
+      "pointer:coarse",
+      "uaData.mobile",
+      "small-screen"
+     ],
+     "tier": 0,
+     "controller": null,
+     "log": []
+    }
+   },
+   "shadowAutoUpdate": false,
+   "shadowType": 1,
+   "cpuProbeMs": 16.9,
+   "postProcessing": "none (renderer.render straight to the canvas; no EffectComposer in the code)",
+   "transparentVisible": 79,
+   "transparentNames": [
+    "posts:contactShadow",
+    "windowGlass:rainGlass",
+    "desk:contactShadow",
+    "chair:contactShadow",
+    "keyRack:contactShadow",
+    "notes:contactShadow",
+    "clockGlass:glass",
+    "clock:contactShadow",
+    "calendar:contactShadow",
+    "mirror:contactShadow",
+    "lampChimney:glass",
+    "lampFlame"
+   ],
+   "atmosphereChildren": [
+    [
+     "rainStreaks",
+     "LineSegments",
+     true,
+     180
+    ]
+   ],
+   "renderInfo": {
+    "calls": 106,
+    "triangles": 65196,
+    "geometries": 116,
+    "textures": 58
+   }
+  },
+  "factsAt": {
+   "apparition": {
+    "calls": 79,
+    "triangles": 35551,
+    "geometries": 146,
+    "textures": 65
+   },
+   "bhoot-vision": {
+    "calls": 110,
+    "triangles": 65610,
+    "geometries": 152,
+    "textures": 66
+   },
+   "dawn": {
+    "calls": 126,
+    "triangles": 70542,
+    "geometries": 167,
+    "textures": 69
+   }
+  },
+  "driver": "reached CASE_COMPLETE",
+  "adaptationLog": {
+   "adaptive": false,
+   "mobile": true,
+   "reasons": [
+    "pointer:coarse",
+    "uaData.mobile",
+    "small-screen"
+   ],
+   "tier": 0,
+   "state": null,
+   "log": []
+  },
+  "storyRequests": [
+   {
+    "method": "createScenario",
+    "ms": null,
+    "keys": "method,args,at"
+   },
+   {
+    "method": "issueSlip",
+    "ms": null,
+    "keys": "method,args,at"
+   },
+   {
+    "method": "checkIn",
+    "ms": null,
+    "keys": "method,args,at"
+   },
+   {
+    "method": "trace",
+    "ms": null,
+    "keys": "method,args,at"
+   },
+   {
+    "method": "issueSlip",
+    "ms": null,
+    "keys": "method,args,at"
+   },
+   {
+    "method": "checkIn",
+    "ms": null,
+    "keys": "method,args,at"
+   },
+   {
+    "method": "carbon",
+    "ms": null,
+    "keys": "method,args,at"
+   },
+   {
+    "method": "trace",
+    "ms": null,
+    "keys": "method,args,at"
+   },
+   {
+    "method": "carbon",
+    "ms": null,
+    "keys": "method,args,at"
+   },
+   {
+    "method": "createScenario",
+    "ms": null,
+    "keys": "method,args,at"
+   },
+   {
+    "method": "issueSlip",
+    "ms": null,
+    "keys": "method,args,at"
+   },
+   {
+    "method": "checkIn",
+    "ms": null,
+    "keys": "method,args,at"
+   }
+  ],
+  "apiAfterStory": [
+   {
+    "url": "/api/health",
+    "durationMs": 2.6
+   },
+   {
+    "url": "/api/scenarios",
+    "durationMs": 4
+   },
+   {
+    "url": "/api/slips?scenario=1",
+    "durationMs": 3.4
+   },
+   {
+    "url": "/api/check-in?scenario=1",
+    "durationMs": 5.2
+   },
+   {
+    "url": "/api/trace?page=3d8ae31a-fd5f-46a8-bb91-",
+    "durationMs": 3.3
+   },
+   {
+    "url": "/api/slips?scenario=1",
+    "durationMs": 4.2
+   },
+   {
+    "url": "/api/check-in?scenario=1",
+    "durationMs": 6.5
+   },
+   {
+    "url": "/api/carbon?page=3d8ae31a-fd5f-46a8-bb91",
+    "durationMs": 4.5
+   },
+   {
+    "url": "/api/trace?page=3d8ae31a-fd5f-46a8-bb91-",
+    "durationMs": 3.6
+   },
+   {
+    "url": "/api/carbon?page=3d8ae31a-fd5f-46a8-bb91",
+    "durationMs": 4.9
+   },
+   {
+    "url": "/api/scenarios",
+    "durationMs": 6.6
+   },
+   {
+    "url": "/api/slips?scenario=1",
+    "durationMs": 3.8
+   },
+   {
+    "url": "/api/check-in?scenario=1",
+    "durationMs": 5.9
+   },
+   {
+    "url": "/api/trace?page=e1f6812e-10e5-4a04-93d6-",
+    "durationMs": 2.7
+   },
+   {
+    "url": "/api/check-in?scenario=1",
+    "durationMs": 5.7
+   },
+   {
+    "url": "/api/verify?page=e1f6812e-10e5-4a04-93d6",
+    "durationMs": 3.3
+   }
+  ],
+  "exceptions": [],
+  "consoleErrors": []
+ }
+}

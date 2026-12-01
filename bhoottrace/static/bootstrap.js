@@ -11,6 +11,7 @@ import { createApi } from "./api.js";
 import { startConnection } from "./connection.js";
 import { prefersReducedMotion } from "./ui-helpers.js";
 import { wireStory } from "./story-wiring.js";
+import { MODE_LABEL, SETTINGS_VERSION, migrateStoredGraphics } from "./quality-controller.js";
 
 const t0 = performance.now();
 const doc = document;
@@ -18,7 +19,6 @@ const $ = (id) => doc.getElementById(id);
 const qa = new URLSearchParams(location.search).get("qa") === "1";
 const ROOM_TIMEOUT_MS = 20000;
 const STORE_KEY = "bhoottrace.settings";
-const PRESETS = ["LOW", "BALANCED", "HIGH"];
 
 // ---- (1) Connection first -----------------------------------------------------------
 const api = createApi({});
@@ -41,9 +41,13 @@ connection.on("ready", () => {
 });
 
 // ---- (2) Settings -----------------------------------------------------------------
-const settings = { sound: true, volume: 80, subtitles: true, reducedEffects: false, graphics: "BALANCED" };
-try { Object.assign(settings, JSON.parse(localStorage.getItem(STORE_KEY) ?? "{}")); } catch { /* storage unavailable */ }
-if (!PRESETS.includes(settings.graphics)) settings.graphics = "BALANCED";
+// graphics is a quality mode: AUTO | LOW | BALANCED (shown as "Medium") | HIGH. AUTO is the default (quality-controller.js).
+const settings = { sound: true, volume: 80, subtitles: true, reducedEffects: false, graphics: "AUTO", gfxV: SETTINGS_VERSION };
+let stored = null;
+try { stored = JSON.parse(localStorage.getItem(STORE_KEY) ?? "null"); } catch { /* storage unavailable */ }
+if (stored && typeof stored === "object") Object.assign(settings, stored);
+settings.graphics = migrateStoredGraphics(stored); // a BALANCED saved by an older version was only the default, so it becomes AUTO
+settings.gfxV = SETTINGS_VERSION;
 const settingListeners = new Set();
 const controls = {
   sound: ["set-sound", "checked"], volume: ["set-volume", "value"], subtitles: ["set-subtitles", "checked"],
@@ -62,11 +66,27 @@ for (const [key, [id, prop]] of Object.entries(controls)) {
     settings[key] = prop === "checked" ? node.checked : key === "volume" ? Number(node.value) : node.value;
     persist(); applySettingsToPage();
     if (key === "sound" || key === "volume") applyAudioSettings(true);
-    if (key === "graphics") $("live").textContent = "Graphics quality will apply the next time the page loads.";
+    if (key === "graphics") applyGraphics();
     for (const fn of [...settingListeners]) fn(settings, key);
   });
 }
 applySettingsToPage();
+
+// The Graphics choice applies live (no restart): pixel ratio, shadows and rain/dust density change at once.
+// Anti-aliasing and texture detail are fixed when the page loads, so the message says so when that matters.
+function applyGraphics() {
+  const label = MODE_LABEL[settings.graphics] ?? settings.graphics;
+  let note = `Graphics quality saved: ${label}.`;
+  try {
+    const result = ctx.renderer?.setQualityMode?.(settings.graphics);
+    if (result) {
+      ctx.boot.preset = result.preset;
+      note = result.needsReload ? `Graphics set to ${label}. Anti-aliasing and texture detail change the next time the page loads.` : `Graphics set to ${label}.`;
+    }
+  } catch (e) { console.warn("graphics:", e?.message ?? e); }
+  const live = $("live");
+  if (live) live.textContent = note;
+}
 
 // ---- Audio: created lazily, never started before a gesture --------------------------
 let audioPromise = null;
@@ -77,6 +97,10 @@ function getAudio() {
   })).catch((e) => { console.warn("audio unavailable:", e?.message ?? e); return null; });
   return audioPromise;
 }
+// A hidden tab keeps its story state but should not keep sounding: suspend the audio context, resume on return.
+doc.addEventListener("visibilitychange", () => {
+  audioPromise?.then((audio) => audio?.setBackgrounded?.(doc.hidden)).catch(() => {});
+});
 async function applyAudioSettings(gesture) {
   const audio = await getAudio();
   if (!audio) return;
@@ -100,7 +124,7 @@ if (qa) {
   window.__bhootBoot = {
     get renderer() { return ctx.renderer; }, get cameraDirector() { return ctx.cameraDirector; }, connection,
     get mode() { return ctx.mode; }, get firstFrameMs() { return ctx.boot.firstFrameMs; },
-    get preset() { return ctx.boot.preset; }, ctx,
+    get preset() { return ctx.boot.preset; }, get quality() { return ctx.renderer?.getQuality?.() ?? null; }, ctx,
   };
 }
 
@@ -183,6 +207,8 @@ async function startRoom() {
     ]);
     if (stopped) return;
     renderer = createRenderer($("scene"), settings.graphics, { reducedMotion: reduced });
+    ctx.boot.preset = renderer.getQuality().preset; // what the mode resolved to (AUTO on a desktop is BALANCED)
+    renderer.on("qualitychange", (q) => { ctx.boot.preset = q.preset; });
     const cameraDirector = createCameraDirector({
       obstacles: [...renderer.room.bounds, ...Object.values(renderer.hero?.bounds ?? {})], reducedMotion: reduced,
     });
@@ -197,15 +223,14 @@ async function startRoom() {
     renderer.on("contextlost", () => { if (ctx.boot.firstFrameMs === null) offerRecovery(); });
     cameraDirector.startOpeningDolly({ reducedMotion: reduced });
     let last = performance.now();
-    const tick = (now) => {
+    // One frame loop: the renderer calls this just before each render (no second requestAnimationFrame).
+    renderer.setFrameHook((now) => {
       if (stopped) return;
-      requestAnimationFrame(tick);
       const dt = Math.min(0.1, (now - last) / 1000); last = now;
-      const { position, target, fov } = cameraDirector.update(dt);
-      renderer.setCameraPose({ position, target, fov });
+      const { position, target, fov, blend } = cameraDirector.update(dt);
+      renderer.setCameraPose({ position, target, fov, blend });
       for (const fn of [...frameListeners]) fn(dt, now);
-    };
-    requestAnimationFrame(tick);
+    });
     renderer.start();
   } catch (e) {
     clearTimeout(timer);

@@ -44,11 +44,14 @@ import { createGuide } from "./guide.js";
 import { createCaseBoard, createObjectTags, installSettingsMenu, renderCaseBoard, VIEW_WAIT, waitText } from "./case-board.js";
 import { OPEN_REPORT_LABEL, buildCaseReport, installCaseReportStyles, loadCreditAssets, renderCaseReport } from "./case-report.js";
 import { createAnnouncer, prefersReducedMotion } from "./ui-helpers.js";
+import { createResultSheet } from "./result-sheet.js";
 
 export const FALLBACK_PRESENTATION_MS = 1200; // a presentation nothing in this build animates
 export const STALL_GUARD_MS = 30000;          // an owned presentation whose effect never reports
 export const MISSION_ANNOUNCE = "The case. Something is creating guests who never arrived. Investigate the reception. Break the curse.";
 export const PICK_DEBOUNCE_MS = 300;          // repeated canvas picks are ignored for this long
+export const ACTION_LOCK_MS = 300;            // the same player action sent twice inside this window is sent once
+export const TAP_SLOP_PX = 10;                // a press that moves further than this is a drag or a pinch, never a tap
 export const PULSE_REPEAT_MS = 3000;          // hint ladder rung 1: the pulse repeats this often while it stays
 const SKIP_BURST_MS = 3000;
 export const TOAST_MS = 2200;                 // a "not ready yet" reason stays this long beside the clicked object
@@ -75,7 +78,8 @@ async function build(ctx) {
     await renderer.ready; // the Hero_Objects exist from here on
   }
   const reduced = () => prefersReducedMotion({ setting: settings.reducedEffects });
-  const touch = !!globalThis.matchMedia?.("(pointer: coarse)")?.matches; // "Tap" on touch screens, "Click" with a pointer
+  let enabledEvents = []; // the interactions the director lists as enabled now
+  const touch = () => !!globalThis.matchMedia?.("(pointer: coarse)")?.matches; // asked at render time: "Tap" on touch screens, "Click" with a pointer
 
   // ---- the director ------------------------------------------------------------------
   const requests = [];
@@ -91,7 +95,7 @@ async function build(ctx) {
     setTimer: (fn, ms) => setTimeout(fn, ms), clearTimer: (id) => clearTimeout(id), now: () => performance.now(),
   };
   const director = createStoryDirector({
-    api, clock, settings: { reducedMotion: reduced(), muted: !settings.sound, skipAnimations: false, preset: settings.graphics, playerPaced: true },
+    api, clock, settings: { reducedMotion: reduced(), muted: !settings.sound, skipAnimations: false, preset: renderer?.getQuality?.().preset ?? settings.graphics, playerPaced: true }, // the resolved preset (AUTO on a desktop is BALANCED)
   });
   const subscribe = (fn) => { for (const record of [...director.records]) fn(record); return director.on(fn); };
   const dispatchRaw = (event) => director.dispatch(event);
@@ -163,10 +167,20 @@ async function build(ctx) {
   }
   installSettingsMenu(doc);
   let ackWaiting = false; // a key clue line waits for "Got it" (needsAck): the stall guard must not finish the presentation under it
+  // One player action is one request: the same interaction sent twice inside ACTION_LOCK_MS (a double tap, a tap that
+  // lands on the canvas and its button) is sent once. The director also disables every interaction while a request is
+  // pending, so this only closes the window between two taps. SKIP and LINE_DONE are not interactions and may repeat.
+  const lastAction = new Map();
   const dispatch = (event) => {
     guide.activity();
     dismissMission();
     if (event?.type === "SKIP" || event?.type === "LINE_DONE") { ackWaiting = false; board.acknowledged(); }
+    else if (typeof event?.type === "string" && enabledEvents.includes(event.type)) {
+      const now = performance.now();
+      const before = lastAction.get(event.type);
+      if (before !== undefined && now - before < ACTION_LOCK_MS) return { accepted: false, reason: "debounced" };
+      lastAction.set(event.type, now);
+    }
     return dispatchRaw(event);
   };
 
@@ -242,6 +256,7 @@ async function build(ctx) {
     vision = createBhootVision({
       THREE, renderer, room: renderer.room, hero: renderer.hero, camera: renderer.camera, container: visionLayer, audio,
       reducedMotion: reduced(), lowPreset: settings.graphics === "LOW", onDone: (name) => finished(name, "vision"), playerPaced: true,
+      frameSource: ctx.onFrame,
       requestCamera: (name) => cameraDirector?.moveTo(name, { reducedMotion: reduced() }),
     });
     if (renderer.getLightingState?.() !== "A") renderer.setLightingState("A", { durationMs: 0 });
@@ -327,8 +342,10 @@ async function build(ctx) {
   }
   reportPill.addEventListener("click", () => showReport(true));
 
+  // The verified counts as a large card on phones (result-sheet.js); it listens for effects.js "bhoot:repair-result".
+  const resultSheet = createResultSheet({ doc });
+
   // ---- interactions on the canvas -----------------------------------------------------------
-  let enabledEvents = [];
   tags = is3d && $("object-tags") ? createObjectTags({ doc, THREE, renderer, layer: $("object-tags"), touch }) : null;
   let offered = [];           // every interaction the state lists, enabled or not (the readiness of each target)
   let cameraMoving = false;
@@ -384,6 +401,7 @@ async function build(ctx) {
           if (m.state === "ARRIVAL") arrivalCamera = move;
         }
       }
+      if (m.state !== "REPAIR_VERIFIED" && m.state !== "EXORCISM") resultSheet.hide(); // the Case Report has the result from here
       if (m.state === "CASE_COMPLETE") { if (reportEl) reportEl.hidden = true; reportPill.hidden = false; } else showReport(false);
       if (m.state === "READY" && started) setTimeout(() => location.reload(), 50); // a new night: clean room
     } else if (m.type === "interactions") {
@@ -410,21 +428,22 @@ async function build(ctx) {
   for (const type of ["pointerdown", "keydown", "pointermove"]) doc.addEventListener(type, () => guide.activity(), { passive: true });
   if (is3d) {
     const canvas = $("scene");
+    // The canvas rectangle is read at the moment of each event, so a rotation or a resize can never leave a stale offset.
     const local = (e) => { const r = canvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
     let lastPick = -Infinity;
-    canvas.addEventListener("pointermove", (e) => { if (e.pointerType !== "touch") renderer.hover(...local(e)); });
-    // Touch has no hover: a finger down strengthens the glow of what it is on, and it relaxes shortly after.
-    canvas.addEventListener("pointerdown", (e) => { if (e.pointerType === "touch") renderer.hover(...local(e)); }, { passive: true });
-    for (const type of ["pointerup", "pointercancel"]) canvas.addEventListener(type, (e) => { if (e.pointerType === "touch") setTimeout(() => renderer.hover(-1, -1), 250); }, { passive: true });
-    canvas.addEventListener("click", (e) => {
-      // Bhoot Vision, player-paced: a click on the object it waits for is its to consume, before any other pick.
+    // ONE input path for mouse, pen and finger: pointer events. A tap is a primary pointer that goes down and up on the
+    // canvas without moving more than TAP_SLOP_PX and without a second finger joining (a pinch or a drag is never a tap).
+    // There is no separate click or touch listener, so nothing can fire twice.
+    let press = null; // { id, x, y, moved }
+    const onTap = (e) => {
+      // Bhoot Vision, player-paced: a tap on the object it waits for is its to consume, before any other pick.
       if (vision?.waitingFor?.() && vision.inspectAt?.(e.clientX, e.clientY)) return;
       const now = performance.now();
       if (now - lastPick < PICK_DEBOUNCE_MS) return;
       const [x, y] = local(e);
       const event = renderer.pick(x, y);
       if (event && enabledEvents.includes(event)) {
-        if (cameraDirector?.moving) { showToast(VIEW_WAIT, e.clientX, e.clientY); return; } // the view is still moving: not ready
+        if (cameraDirector?.moving) { showToast(VIEW_WAIT, e.clientX, e.clientY); return; } // the view is still moving: not ready, said out loud
         lastPick = now;
         layer.activate(event);
         return;
@@ -432,7 +451,30 @@ async function build(ctx) {
       const any = renderer.pickAny?.(x, y, offered.map((item) => item.event));
       const item = any ? offered.find((entry) => entry.event === any) : null;
       if (item) showToast(reasonOf(item), e.clientX, e.clientY);
-    });
+    };
+    canvas.addEventListener("pointerdown", (e) => {
+      if (e.pointerType === "mouse" && e.button !== 0) return;
+      if (press && e.pointerId !== press.id) { press.moved = true; return; } // a second finger: a pinch, not a tap
+      if (!e.isPrimary) return;
+      press = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: false };
+      try { canvas.setPointerCapture?.(e.pointerId); } catch { /* a pointer that is already gone */ }
+      if (e.pointerType === "touch") renderer.hover(...local(e)); // touch has no hover: a finger down strengthens the glow
+    }, { passive: true });
+    canvas.addEventListener("pointermove", (e) => {
+      if (press && e.pointerId === press.id && Math.hypot(e.clientX - press.x, e.clientY - press.y) > TAP_SLOP_PX) press.moved = true;
+      if (e.pointerType !== "touch") renderer.hover(...local(e));
+    }, { passive: true });
+    canvas.addEventListener("pointerup", (e) => {
+      const mine = press && e.pointerId === press.id ? press : null;
+      if (mine) press = null;
+      if (e.pointerType === "touch") setTimeout(() => renderer.hover(-1, -1), 250); // and relaxes shortly after
+      if (!mine || mine.moved || Math.hypot(e.clientX - mine.x, e.clientY - mine.y) > TAP_SLOP_PX) return;
+      onTap(e);
+    }, { passive: true });
+    canvas.addEventListener("pointercancel", (e) => {
+      if (press && e.pointerId === press.id) press = null;
+      if (e.pointerType === "touch") setTimeout(() => renderer.hover(-1, -1), 250);
+    }, { passive: true });
   }
   if (ctx.mode === "fallback") {
     try { ctx.fallback?.dispose?.(); } catch { /* the placeholder */ }

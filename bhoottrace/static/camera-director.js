@@ -298,7 +298,7 @@ export function createCameraDirector({
       }
       const lengths = path.slice(1).map((p, i) => dist3(path[i], p));
       return new Promise((resolve) => {
-        move = { from, to, path, lengths, total: lengths.reduce((s, v) => s + v, 0), name, durationMs: ms, elapsedMs: 0, resolve };
+        move = { from, to, path, lengths, total: lengths.reduce((s, v) => s + v, 0), name, fromName: currentAnchor, eased: 0, durationMs: ms, elapsedMs: 0, resolve };
       });
     },
     /** Jump to the destination of the running move (or the end of the dolly). Requests and Story_Events are not involved. */
@@ -321,6 +321,7 @@ export function createCameraDirector({
         m.elapsedMs += Math.max(0, dt) * 1000;
         const f = clamp(m.elapsedMs / m.durationMs, 0, 1);
         const e = easeInOutCubic(f);
+        m.eased = e;
         pose = {
           position: clampToRoom(polylineAt(m.path, m.lengths, m.total, e)),
           target: lerp3(m.from.target, m.to.target, e),
@@ -336,9 +337,15 @@ export function createCameraDirector({
       }
       return api.pose();
     },
-    /** The current pose without advancing time. */
+    /**
+     * The current pose without advancing time. `blend` says which anchors it lies between ({ from, to, t } while moving,
+     * { to } once arrived), so the renderer can frame a narrow window per anchor (responsive-camera.js).
+     */
     pose() {
-      return { position: [...pose.position], target: [...pose.target], fov: pose.fov, anchor: move ? null : currentAnchor, moving: !!move };
+      return {
+        position: [...pose.position], target: [...pose.target], fov: pose.fov, anchor: move ? null : currentAnchor, moving: !!move,
+        blend: move ? { from: move.fromName, to: move.name, t: move.eased } : { to: currentAnchor },
+      };
     },
     get moving() { return !!move; },
     get anchor() { return move ? null : currentAnchor; },

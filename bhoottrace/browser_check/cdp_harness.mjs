@@ -239,7 +239,9 @@ export async function cleanup() {
   for (const c of connections) c.close();
   connections.clear();
   await Promise.all([...children].map((p) => stopProcess(p, 2000)));
-  for (const d of tempDirs) fs.rmSync(d, { recursive: true, force: true });
+  for (const d of tempDirs) {
+    try { fs.rmSync(d, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }); } catch { /* Chrome may still be flushing its cache: a leftover temporary folder is harmless */ }
+  }
   tempDirs.clear();
 }
 

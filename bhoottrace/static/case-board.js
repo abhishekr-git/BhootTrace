@@ -439,7 +439,7 @@ export function createObjectTags({ doc, THREE, renderer, layer, touch = false })
       const now = waiting ? "wait" : "ready";
       if (was === "off") tag.shows += 1; // a new appearance of this tag type
       const { verb, why } = calloutFor(item);
-      tag.act.textContent = waiting ? "…" : touch ? "Tap" : "Click";
+      tag.act.textContent = waiting ? "…" : (typeof touch === "function" ? touch() : touch) ? "Tap" : "Click"; // asked at render time: a hybrid laptop changes with its input
       tag.verb.textContent = waiting ? item.wait : verb;
       tag.why.textContent = !waiting && why && tag.shows <= WHY_SHOWS ? why : "";
       tag.node.classList.remove("object-tag-off");
@@ -475,7 +475,7 @@ export function createObjectTags({ doc, THREE, renderer, layer, touch = false })
       box.copy(hit.geometry.boundingBox).applyMatrix4(hit.matrixWorld);
       v.set((box.min.x + box.max.x) / 2, box.max.y, (box.min.z + box.max.z) / 2).project(camera);
       const visible = v.z > -1 && v.z < 1 && Math.abs(v.x) < 1.2 && Math.abs(v.y) < 1.2;
-      tag.node.hidden = !visible;
+      if (tag.node.hidden === visible) tag.node.hidden = !visible; // only write on a change: each write makes the browser restyle
       if (!visible) continue;
       const half = (tag.text.offsetWidth || 160) / 2 + 8; // keep the whole label on screen
       const x = Math.min(Math.max((v.x * 0.5 + 0.5) * w, half), w - half);
@@ -485,7 +485,11 @@ export function createObjectTags({ doc, THREE, renderer, layer, touch = false })
       let px = x;
       let py = y;
       // Off the Case Board (move right), off the captions and action strip (up from a bottom strip, down from a top one).
-      for (const r of board) if (overlaps(r, tagBox(px, py))) px = Math.min(r.right + half + 8, w - half);
+      for (const r of board) {
+        if (!overlaps(r, tagBox(px, py))) continue;
+        px = Math.min(r.right + half + 8, w - half);
+        if (overlaps(r, tagBox(px, py))) py = Math.min(r.bottom + BOX_H + 18, h - 20); // a narrow screen: no room beside the board, so just below it
+      }
       for (const r of hud) {
         if (!overlaps(r, tagBox(px, py))) continue;
         py = r.top > h / 2 ? r.top - 8 : Math.min(r.bottom + BOX_H + 18, h - 20);
@@ -498,12 +502,16 @@ export function createObjectTags({ doc, THREE, renderer, layer, touch = false })
         const left = hit.l - half - 4;
         if (right <= w - half) px = right;
         else if (left >= half) px = left;
-        else py -= BOX_H;
+        else {
+          const lifted = py - BOX_H;
+          py = board.some((r) => overlaps(r, tagBox(px, lifted))) ? Math.min(py + BOX_H + 6, h - 20) : lifted; // never lift one onto the board: step down instead
+        }
       }
       placed.push(tagBox(px, py));
-      tag.node.style.transform = `translate(${px.toFixed(1)}px, ${py.toFixed(1)}px)`;
+      const at = `translate(${px.toFixed(1)}px, ${py.toFixed(1)}px)`;
+      if (tag.at !== at) { tag.node.style.transform = at; tag.at = at; }
     }
-    for (const [event, tag] of tags) if (!seen.has(event)) tag.node.hidden = true;
+    for (const [event, tag] of tags) if (!seen.has(event) && !tag.node.hidden) tag.node.hidden = true;
   }
   /** Pulse the tags of these events (a hint-ladder rung); null or [] stops it. The CSS stills it under reduced motion. */
   function setPulse(events) {

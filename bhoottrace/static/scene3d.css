@@ -1052,7 +1052,7 @@ body[data-entered="1"] .identity-frame {
 .case-board {
   position: fixed;
   top: max(0.75rem, env(safe-area-inset-top));
-  left: 0.75rem;
+  left: max(0.75rem, env(safe-area-inset-left));
   z-index: 3;
   align-items: stretch;
   gap: 0.35rem;
@@ -1288,7 +1288,7 @@ body[data-reduced-effects="on"] .cb-fresh {
 .mission-card {
   position: fixed;
   top: calc(var(--board-bottom, 0px) + 0.6rem);
-  left: 0.75rem;
+  left: max(0.75rem, env(safe-area-inset-left));
   z-index: 4;
   width: min(330px, calc(100vw - 1.5rem));
   padding: 0.6rem 0.8rem 0.7rem;
@@ -1587,7 +1587,7 @@ button.hint-emphasis {
 body[data-entered="1"] .controls {
   position: fixed;
   top: max(0.75rem, env(safe-area-inset-top));
-  right: 0.75rem;
+  right: max(0.75rem, env(safe-area-inset-right));
   z-index: 6;
   padding: 0;
 }
@@ -1816,4 +1816,392 @@ body[data-entered="1"] .controls {
   display: inline-flex !important; /* the global [hidden] rule is !important */
   visibility: hidden;
   pointer-events: none;
+}
+
+/* ================================================================== */
+/* Mobile pass 2: touch, safe areas, landscape phones, the repair card */
+/* ================================================================== */
+/* Everything below is scoped to touch screens, narrow windows or short windows, or is invisible with a mouse.
+ * A desktop window (900 px wide or more, fine pointer, 520 px tall or more) is laid out exactly as before. */
+
+/* Touch basics. Buttons and form controls answer a tap at once (no 300 ms wait, no double-tap zoom on a control) and show no
+ * grey flash. Pinch zoom of the page is NOT disabled: nothing here sets user-scalable or a zoom limit. */
+:where(button, summary, select, label, input, a, [role="button"]) {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* The scene takes taps; the browser still owns pinch zoom. */
+#scene {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@supports (height: 100dvh) {
+  /* The real visible height as the address bar shows and hides (a fixed 100% box can lag it on some browsers). */
+  #scene,
+  .backdrop,
+  .object-tags {
+    height: 100dvh;
+  }
+}
+
+@media (pointer: coarse), (max-width: 899.98px), (max-height: 520px) {
+  /* No pull-to-refresh, no rubber band, and the played scene never scrolls the page. */
+  html,
+  body {
+    overscroll-behavior: none;
+  }
+
+  html:has(body[data-entered="1"]),
+  body[data-entered="1"] {
+    overflow: hidden;
+  }
+
+  /* Long panels scroll inside themselves, never the page behind them. */
+  .case-report,
+  .tech-panel,
+  .controls-panel[data-open="1"],
+  .bt-a11y-transcript__list,
+  .cb-chips {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .controls-panel[data-open="1"],
+  .tech-panel {
+    max-height: calc(100vh - 6rem);
+    max-height: calc(100dvh - 6rem);
+  }
+
+  body .case-report[data-branch],
+  .case-report {
+    inset: max(0.5rem, env(safe-area-inset-top)) max(0.5rem, env(safe-area-inset-right)) max(0.5rem, env(safe-area-inset-bottom)) max(0.5rem, env(safe-area-inset-left));
+    padding-bottom: max(1rem, env(safe-area-inset-bottom));
+  }
+
+  .hud-bottom {
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+  }
+}
+
+/* Touch: text a thumb-holder can read without zooming (14 px and up for sentences, 12 px for the smallest labels),
+ * and every control at least 44 x 44. */
+@media (pointer: coarse) {
+  .cb-pip,
+  .cb-happened .cb-label,
+  .cb-chip,
+  .ot-act,
+  .sys-tag,
+  body[data-entered="1"] .bt-a11y-reason,
+  body[data-entered="1"] .bt-a11y-note {
+    font-size: 0.75rem;
+  }
+
+  .cb-line,
+  .cb-happened,
+  .name-note,
+  .ot-why,
+  .case-board .cb-wonder,
+  .bt-a11y-reason,
+  .bt-a11y-note {
+    font-size: 0.875rem;
+  }
+
+  .case-board .cb-hint {
+    font-size: 1rem;
+  }
+
+  .settings-toggle,
+  .notes-toggle,
+  .mission-start,
+  .sys-retry,
+  .cb-evidence-button,
+  .case-report-pill,
+  .ctl,
+  #enter,
+  .bt-a11y-button,
+  .case-report__back,
+  .case-report__action,
+  .case-report__more > summary {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .notes-toggle {
+    font-size: 0.875rem;
+  }
+}
+
+/* No click-through: a press on the body of a panel (the gap between a label and its slider, the card's padding) belongs to the panel,
+ * not to the 3D object behind it. The .shell passes input through to the canvas, so each panel says it takes input itself. */
+.mission-card,
+.controls-panel[data-open="1"],
+.controls-panel[data-open="1"] .ctl,
+body[data-entered="1"] .controls-panel,
+body[data-entered="1"] .controls-panel .ctl {
+  pointer-events: auto;
+}
+
+/* The Case Report's Back button must not sit under the gear and Notes (a row of two beside a wide report, one column beside a narrow one). */
+@media (min-width: 600px) and (max-width: 899.98px), (max-height: 520px) {
+  :where(.case-report__back) {
+    margin-right: 7.5rem;
+  }
+}
+
+/* The YOUR REPAIR result (result-sheet.js): big figures, a Continue button for the thumb. Only exists on touch or narrow screens. */
+.result-sheet {
+  position: fixed;
+  z-index: 5;
+  /* Bottom sheet, within thumb reach, sitting just above the action buttons (result-sheet.js measures them). */
+  bottom: var(--sheet-bottom, calc(6.5rem + env(safe-area-inset-bottom)));
+  left: max(0.75rem, env(safe-area-inset-left));
+  right: max(0.75rem, env(safe-area-inset-right));
+  max-height: calc(100dvh - var(--board-bottom, 4rem) - 1.5rem - var(--sheet-bottom, 6.5rem));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0.7rem 0.9rem 0.8rem;
+  border: 2px solid var(--brass-200);
+  border-radius: 8px;
+  background: rgba(12, 9, 4, 0.96);
+  box-shadow: 0 0 26px rgba(201, 155, 69, 0.3), 0 16px 50px rgba(0, 0, 0, 0.6);
+  color: #fff4d6;
+  text-align: center;
+  pointer-events: auto;
+}
+
+.result-sheet__kicker {
+  margin: 0 0 0.45rem;
+  color: #ffd98a;
+  font: 800 1rem / 1.2 var(--title-face);
+  letter-spacing: 0.2em;
+}
+
+.result-sheet__figures {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.result-sheet__figure {
+  display: block;
+  color: #fff4d6;
+  font: 700 clamp(2.4rem, 12vw, 3.4rem) / 1 var(--title-face);
+}
+
+.result-sheet__word {
+  display: block;
+  margin-top: 0.25rem;
+  color: var(--ink-soft);
+  font-size: 1rem;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.result-sheet__continue {
+  width: 100%;
+  min-width: 44px;
+  min-height: 48px;
+  margin-top: 0.7rem;
+  border: 1px solid var(--brass-200);
+  border-radius: 6px;
+  background: rgba(70, 52, 18, 0.95);
+  color: #fff4d6;
+  font: 700 1.0625rem / 1.2 var(--text-face);
+  cursor: pointer;
+}
+
+.result-sheet__continue:hover,
+.result-sheet__continue:focus-visible {
+  background: rgba(100, 74, 24, 0.98);
+}
+
+@media (min-width: 600px) {
+  /* Wider screens: a card at the right, low, clear of the middle of the room. */
+  .result-sheet {
+    left: auto;
+    width: min(22rem, 42vw);
+  }
+
+  .result-sheet__figure {
+    font-size: clamp(2rem, 7vh, 3rem);
+  }
+}
+
+/* Phone on its side (touch, short, wider than tall): the title frame in two columns, a one-line Case Board, the settings behind
+ * the gear, THE CASE card at the right, and the action buttons in a slim strip. */
+@media (pointer: coarse) and (max-height: 520px) and (orientation: landscape) {
+  .main {
+    padding: max(0.4rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-right)) 0.4rem max(1rem, env(safe-area-inset-left));
+  }
+
+  .identity-frame {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    column-gap: 1.75rem;
+    align-items: center;
+    justify-items: center;
+    max-width: 60rem;
+  }
+
+  .identity-frame::before {
+    inset: -0.5rem 0;
+  }
+
+  .identity-frame .titles { grid-column: 1; grid-row: 1; }
+  .identity-frame #tagline { grid-column: 1; grid-row: 2; margin-top: 0.5rem; font-size: 1rem; }
+  .identity-frame #mission-line { grid-column: 1; grid-row: 3; margin: 0.5rem auto 0; font-size: 0.95rem; }
+  .identity-frame #mission-support { grid-column: 1; grid-row: 4; font-size: 0.875rem; }
+  .identity-frame .entry { grid-column: 2; grid-row: 1 / span 2; align-self: end; margin-top: 0; }
+  .identity-frame .name-field { grid-column: 2; grid-row: 3 / span 2; align-self: start; margin-top: 0.6rem; }
+
+  #title {
+    font-size: clamp(1.7rem, 11vh, 3rem);
+    letter-spacing: 0.14em;
+  }
+
+  #title-sub {
+    margin-top: 0.4rem;
+    font-size: 0.8rem;
+    letter-spacing: 0.14em;
+    white-space: nowrap;
+  }
+
+  #title-sub::before,
+  #title-sub::after {
+    display: none;
+  }
+
+  #enter {
+    min-height: 3rem;
+    padding: 0.7rem 1.2rem 0.7rem 1.4rem;
+    font-size: 0.95rem;
+    letter-spacing: 0.2em;
+  }
+
+  .name-field {
+    background: rgba(7, 8, 11, 0.8);
+    padding: 0.3rem 0.7rem 0.4rem;
+    border-radius: 4px;
+  }
+
+  /* Settings: behind the gear, bottom right, as on a narrow phone (the row of pills would sit on the ENTER button). */
+  body:not([data-entered="1"]) .controls {
+    position: fixed;
+    left: auto;
+    right: max(0.6rem, env(safe-area-inset-right));
+    bottom: max(0.6rem, env(safe-area-inset-bottom));
+    z-index: 6;
+    width: auto;
+    margin: 0;
+    padding: 0;
+  }
+
+  body:not([data-entered="1"]) .settings-toggle {
+    display: inline-flex;
+  }
+
+  body:not([data-entered="1"]) .controls-panel {
+    position: absolute;
+    right: 0;
+    bottom: 52px;
+    display: none;
+    flex-direction: column;
+    align-items: stretch;
+    flex-wrap: nowrap;
+    width: min(17rem, calc(100vw - 1.2rem));
+    padding: 0.6rem;
+    border: 1px solid rgba(201, 155, 69, 0.55);
+    border-radius: 6px;
+    background: var(--backing-strong);
+    box-shadow: 0 16px 50px rgba(0, 0, 0, 0.6);
+  }
+
+  body:not([data-entered="1"]) .controls-panel[data-open="1"] {
+    display: flex;
+  }
+
+  body:not([data-entered="1"]) .controls-panel .ctl {
+    justify-content: space-between;
+    background: var(--backing);
+    font-size: 0.875rem;
+  }
+
+  .sys-status {
+    margin: 0.4rem;
+    padding: 0.25rem 0.6rem;
+  }
+
+  /* Case Board: the instruction and the progress on a short strip (the phone layout). */
+  .case-board {
+    width: min(300px, 38vw);
+    gap: 0.2rem;
+    padding: 0.4rem 0.55rem;
+  }
+
+  .case-board .cb-extra,
+  .case-board .cb-evidence {
+    display: none;
+  }
+
+  .case-board .cb-primary {
+    font-size: 1.0625rem;
+  }
+
+  .cb-pips {
+    display: flex;
+    flex-flow: row wrap;
+    gap: 0.1rem 0.6rem;
+  }
+
+  .cb-pip:not(.cb-current) .cb-title {
+    display: none;
+  }
+
+  .cb-pip:not(.cb-current) .cb-mark {
+    width: auto;
+  }
+
+  /* THE CASE card on the right, under the gear, so it never sits on the telephone and the desk. */
+  .mission-card {
+    left: auto;
+    right: max(0.75rem, env(safe-area-inset-right));
+    top: calc(max(0.75rem, env(safe-area-inset-top)) + 56px);
+    width: min(19rem, 36vw);
+    padding: 0.45rem 0.7rem 0.55rem;
+    font-size: 0.875rem;
+    line-height: 1.3;
+    animation: none;
+  }
+
+  .mission-start {
+    margin-top: 0.4rem;
+  }
+
+  /* Actions: one slim strip at the bottom, low captions, nothing over the desk in the middle of the screen. */
+  body[data-entered="1"] .hud-bottom {
+    bottom: max(0.4rem, env(safe-area-inset-bottom));
+    gap: 0.25rem;
+  }
+
+  body[data-entered="1"] .subtitles {
+    font-size: 0.9375rem;
+    padding: 0.25rem 0.6rem;
+  }
+
+  body[data-entered="1"] .captions {
+    top: max(0.5rem, env(safe-area-inset-top));
+    font-size: 0.875rem;
+    padding: 0.2rem 0.6rem;
+  }
+
+  .case-report-pill {
+    bottom: max(3.5rem, calc(env(safe-area-inset-bottom) + 3rem));
+  }
 }

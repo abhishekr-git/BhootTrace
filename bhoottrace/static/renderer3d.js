@@ -33,14 +33,25 @@
 //   mirror   PointLight beside the mirror, cold glow only in B, no shadow
 //   hemi     HemisphereLight fill; FogExp2 and exposure per state; procedural PMREM environment
 // LOW has no shadow-casting light (contact-shadow decals still show at every preset).
+//
+// Quality (quality-controller.js): the second argument is a Graphics mode, "AUTO" | "LOW" | "BALANCED" | "HIGH".
+// An explicit preset behaves exactly as before. AUTO on a desktop is BALANCED. AUTO on a phone starts with a
+// smaller canvas buffer, a small shadow map, no antialiasing and thinner rain and dust, and adapts the buffer
+// size to the measured frame time. Only the WebGL canvas buffer is scaled; its CSS size stays the full viewport.
+//   r.setQualityMode("LOW")      apply a mode live; returns { mode, preset, needsReload } (antialiasing and
+//                                texture detail are fixed when the page loads, so they may need a reload)
+//   r.setFrameHook(fn)           fn(nowMs) runs inside the single frame loop, just before each render
+//   r.on("qualitychange", cb)    { mode, preset, tier, resolutionScale, pixelRatio, reason }
 import * as THREE from "three";
-import { portraitPose } from "./camera-director.js";
+import { responsivePose } from "./responsive-camera.js";
+import {
+  ATMOSPHERE_COUNTS, PIXEL_RATIO_CAP, QUALITY_MODES, SHADOW_MAP_SIZE, createQualityController, detectDevice, effectiveRatio, knobsFor, planQuality,
+} from "./quality-controller.js";
 import { buildRoom } from "./geometry/room.js";
 import { buildHeroObjects } from "./geometry/hero.js";
 import { createMaterialLibrary, MATERIAL_NAMES } from "./geometry/materials.js";
 
-export const PIXEL_RATIO_CAP = Object.freeze({ LOW: 1, BALANCED: 1.5, HIGH: 2 });
-export const SHADOW_MAP_SIZE = Object.freeze({ LOW: 0, BALANCED: 1024, HIGH: 2048 });
+export { ATMOSPHERE_COUNTS, PIXEL_RATIO_CAP, SHADOW_MAP_SIZE }; // the presets live in quality-controller.js now
 export const MIN_TARGET_PX = 44;
 
 const hex = (h) => new THREE.Color(h);
@@ -85,11 +96,12 @@ const MIN_BLEND_MS = 1000;
 const MAX_BLEND_MS = 4000;
 const DEFAULT_BLEND_MS = 2500;
 
-function presetOf(preset) {
-  const name = preset == null ? "BALANCED" : String(preset).toUpperCase();
-  if (!(name in PIXEL_RATIO_CAP)) throw new RangeError(`unknown Graphics_Preset "${preset}"`);
+function modeOf(mode) {
+  const name = mode == null ? "BALANCED" : String(mode).toUpperCase();
+  if (!QUALITY_MODES.includes(name)) throw new RangeError(`unknown Graphics_Preset "${mode}"`);
   return name;
 }
+const smooth = (x) => x * x * (3 - 2 * x);
 
 // Smooth 1-D value noise in [0, 1] for the flame.
 const hash = (n) => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
@@ -168,7 +180,6 @@ function seeded(seed) {
   };
 }
 
-export const ATMOSPHERE_COUNTS = Object.freeze({ LOW: { dust: 0, rain: 90 }, BALANCED: { dust: 90, rain: 220 }, HIGH: { dust: 160, rain: 380 } });
 const DUST_OPACITY = Object.freeze({ A: 0.45, B: 0.7, C: 0.3 });
 
 /**
@@ -188,6 +199,9 @@ function createAtmosphere({ anchors, presetName, reducedMotion }) {
   let dustTarget = DUST_OPACITY.A;
   const centre = anchors.lampFlame.clone().add(new THREE.Vector3(0, 0.12, 0.1));
   const half = new THREE.Vector3(0.85, 0.55, 0.75);
+  const halfXyz = [half.x, half.y, half.z];
+  let activeDust = counts.dust; // how many of the built particles are drawn and moved (setDensity)
+  let activeRain = counts.rain;
 
   if (counts.dust > 0) {
     const n = counts.dust;
@@ -252,19 +266,30 @@ function createAtmosphere({ anchors, presetName, reducedMotion }) {
     disposables.push(geometry, material);
   }
 
-  function update(dt, lightingName, speedScale = 1) {
+  /** Show a share (0 to 1) of the built rain streaks and dust motes. */
+  function setDensity({ rain: rainShare = 1, dust: dustShare = 1 } = {}) {
+    activeRain = rain ? Math.round(rain.userData.lengths.length * Math.min(1, Math.max(0, rainShare))) : 0;
+    activeDust = dust ? Math.round(dust.userData.positions.length / 3 * Math.min(1, Math.max(0, dustShare))) : 0;
+    if (rain) rain.geometry.setDrawRange(0, activeRain * 2);
     if (dust) {
+      dust.geometry.setDrawRange(0, activeDust);
+      dust.visible = activeDust > 0;
+    }
+  }
+
+  function update(dt, lightingName, speedScale = 1) {
+    if (dust && activeDust > 0) {
       dustTarget = DUST_OPACITY[lightingName] ?? DUST_OPACITY.A;
       dustOpacity += (dustTarget - dustOpacity) * Math.min(1, dt * 1.2);
       dust.material.opacity = dustOpacity;
       const { positions, drift } = dust.userData;
       const k = dt * (reducedMotion ? 0.25 : 1) * speedScale;
-      for (let i = 0; i < positions.length; i += 3) {
+      for (let i = 0; i < activeDust * 3; i += 3) {
         positions[i] += drift[i] * k;
         positions[i + 1] += drift[i + 1] * k;
         positions[i + 2] += drift[i + 2] * k;
         for (let a = 0; a < 3; a++) {
-          const h = [half.x, half.y, half.z][a];
+          const h = halfXyz[a];
           if (positions[i + a] > h) positions[i + a] -= 2 * h;
           else if (positions[i + a] < -h) positions[i + a] += 2 * h;
         }
@@ -272,13 +297,13 @@ function createAtmosphere({ anchors, presetName, reducedMotion }) {
       dust.geometry.attributes.position.needsUpdate = true;
     }
     if (rain) {
-      rain.visible = rainLevel > 0.01;
+      rain.visible = rainLevel > 0.01 && activeRain > 0;
       rain.material.opacity = 0.32 * rainLevel;
       if (rain.visible) {
         const { heads, lengths, speeds, box, size } = rain.userData;
         const out = rain.geometry.attributes.position.array;
         const fall = reducedMotion ? 0.4 : 1;
-        for (let i = 0; i < lengths.length; i++) {
+        for (let i = 0; i < activeRain; i++) {
           heads[i * 3 + 1] -= speeds[i] * dt * fall;
           heads[i * 3] -= speeds[i] * dt * fall * 0.12;
           if (heads[i * 3 + 1] < box.min.y) {
@@ -297,10 +322,11 @@ function createAtmosphere({ anchors, presetName, reducedMotion }) {
   return {
     group,
     update,
+    setDensity,
     setRain: (v) => { rainLevel = Math.min(1, Math.max(0, Number.isFinite(v) ? v : 1)); },
     get rain() { return rainLevel; },
-    get dustCount() { return dust ? dust.userData.positions.length / 3 : 0; },
-    get streakCount() { return rain ? rain.userData.lengths.length : 0; },
+    get dustCount() { return dust ? activeDust : 0; },
+    get streakCount() { return rain ? activeRain : 0; },
     dispose() { for (const d of disposables) d?.dispose?.(); group.removeFromParent(); },
   };
 }
@@ -316,24 +342,29 @@ function materialsOf(object) {
 
 export function createRenderer(canvas, preset, opts = {}) {
   const t0 = performance.now();
-  const presetName = presetOf(preset);
-  const cap = PIXEL_RATIO_CAP[presetName];
-  const shadowSize = SHADOW_MAP_SIZE[presetName];
+  const device = opts.device ?? detectDevice();
+  const dprNow = () => opts.devicePixelRatio ?? globalThis.devicePixelRatio ?? 1;
+  let plan = planQuality(modeOf(preset), device, dprNow());
+  const presetName = plan.preset; // textures and geometry detail are built with this, for the page's life
+  const builtAntialias = plan.antialias; // fixed when the WebGL context is made
+  let tier = 0; // Auto on a phone: 0 = medium, 1 = low
+  let scale = plan.startScale; // Auto on a phone: canvas buffer scale, 0.6 to 1
+  let knobs = knobsFor(plan, tier, presetName);
+  let controller = null;
   const reducedMotion = Boolean(opts.reducedMotion);
   const flickerScale = opts.flicker ?? (reducedMotion ? 0.35 : 1);
 
   const renderer = new THREE.WebGLRenderer({
     canvas,
-    antialias: presetName !== "LOW",
+    antialias: plan.antialias,
     powerPreference: "high-performance",
     preserveDrawingBuffer: Boolean(opts.preserveDrawingBuffer),
   });
-  const pixelRatio = Math.min(opts.devicePixelRatio ?? globalThis.devicePixelRatio ?? 1, cap);
-  renderer.setPixelRatio(pixelRatio);
+  renderer.setPixelRatio(effectiveRatio(dprNow(), knobs.cap, scale));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1;
-  renderer.shadowMap.enabled = shadowSize > 0;
+  renderer.shadowMap.enabled = knobs.shadowSize > 0;
   renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.shadowMap.autoUpdate = false; // refreshed every second frame, or when invalidated
 
@@ -377,25 +408,40 @@ export function createRenderer(canvas, preset, opts = {}) {
 
   const atmosphere = createAtmosphere({ anchors, presetName, reducedMotion });
   scene.add(atmosphere.group);
+  atmosphere.setDensity(knobs);
 
-  if (shadowSize > 0) {
-    lamp.castShadow = true;
-    lamp.shadow.mapSize.set(shadowSize, shadowSize);
-    lamp.shadow.camera.near = 0.08;
-    lamp.shadow.camera.far = 12;
-    lamp.shadow.bias = -0.0006;
-    lamp.shadow.normalBias = 0.02;
-    lamp.shadow.radius = 3;
-    if (presetName === "HIGH") {
-      window_.castShadow = true;
-      window_.shadow.mapSize.set(2048, 2048);
-      window_.shadow.camera.near = 2;
-      window_.shadow.camera.far = 16;
-      window_.shadow.bias = -0.0004;
-      window_.shadow.normalBias = 0.03;
-      window_.shadow.radius = 2;
+  lamp.shadow.camera.near = 0.08;
+  lamp.shadow.camera.far = 12;
+  lamp.shadow.bias = -0.0006;
+  lamp.shadow.normalBias = 0.02;
+  lamp.shadow.radius = 3;
+  window_.shadow.camera.near = 2;
+  window_.shadow.camera.far = 16;
+  window_.shadow.bias = -0.0004;
+  window_.shadow.normalBias = 0.03;
+  window_.shadow.radius = 2;
+  let shadowDirty = true;
+
+  // Shadows follow `knobs`: the lamp casts at BALANCED and HIGH (size per preset), the window light at HIGH only.
+  function setCaster(light, on, size) {
+    if (on && light.shadow.mapSize.x !== size) {
+      light.shadow.mapSize.set(size, size);
+      light.shadow.map?.dispose();
+      light.shadow.map = null;
     }
+    if (light.castShadow === on) return;
+    light.castShadow = on;
+    if (!on) { light.shadow.map?.dispose(); light.shadow.map = null; } // give the GPU memory back
   }
+  function applyShadows() {
+    const wasEnabled = renderer.shadowMap.enabled;
+    if (knobs.shadowSize > 0) renderer.shadowMap.enabled = true;
+    setCaster(lamp, knobs.shadowSize > 0, knobs.shadowSize);
+    setCaster(window_, knobs.windowShadow, 2048);
+    if (renderer.shadowMap.enabled !== wasEnabled) for (const m of materialsOf(scene)) m.needsUpdate = true; // shaders gain shadow code
+    shadowDirty = true;
+  }
+  applyShadows();
 
   // ---- Lighting_State blending
   const cur = { ...Object.fromEntries(NUMBER_KEYS.map((k) => [k, LIGHTING_STATES.A[k]])), ...Object.fromEntries(COLOR_KEYS.map((k) => [k, LIGHTING_STATES.A[k].clone()])) };
@@ -405,7 +451,6 @@ export function createRenderer(canvas, preset, opts = {}) {
   let flashBoost = 0; // "flash" effect
   let thunderK = 0; // the soft lightning flash (0 to 1), from 'bhoot:thunder'
   const lightning = { start: -Infinity, last: -Infinity, count: 0 };
-  let shadowDirty = true;
 
   function snapshot() {
     return { ...Object.fromEntries(NUMBER_KEYS.map((k) => [k, cur[k]])), ...Object.fromEntries(COLOR_KEYS.map((k) => [k, cur[k].clone()])) };
@@ -457,11 +502,14 @@ export function createRenderer(canvas, preset, opts = {}) {
   }
 
   // ---- Camera
-  // The pose the Camera_Director asked for; a narrow window renders a compensated copy (camera-director.js portraitPose).
-  const designPose = { position: null, target: null, fov: camera.fov };
+  // The pose the Camera_Director asked for. The window decides the framing: a narrow or short window renders a copy that
+  // keeps the designed horizontal view, pulls back per anchor and tilts the key objects into the free band between the
+  // Case Board and the buttons (responsive-camera.js). A 16:9 desktop window renders the designed pose unchanged.
+  const designPose = { position: null, target: null, fov: camera.fov, blend: null };
   function applyPose() {
     if (!designPose.position || !designPose.target) return;
-    const pose = portraitPose(designPose, camera.aspect);
+    // The size resize() last applied (not a fresh layout read: this runs every frame while the camera moves).
+    const pose = responsivePose(designPose, sizedW > 0 ? { width: sizedW, height: sizedH } : { width: 1280, height: 720 }, designPose.blend);
     camera.position.copy(asVec3(pose.position, camera.position));
     camera.lookAt(asVec3(pose.target, new THREE.Vector3(0, 1, -0.4)));
     if (pose.fov !== camera.fov) {
@@ -470,10 +518,16 @@ export function createRenderer(canvas, preset, opts = {}) {
     }
     camera.updateMatrixWorld(true);
   }
-  function setCameraPose({ position, target, fov } = {}) {
+  const sameXyz = (a, b) => a[0] === b[0] && a[1] === b[1] && a[2] === b[2];
+  const sameBlend = (a, b) => (!a && !b) || (!!a && !!b && a.to === b.to && a.from === b.from && a.t === b.t);
+  function setCameraPose({ position, target, fov, blend = null } = {}) {
+    // The camera director sends the pose every frame; when nothing moved there is nothing to redo.
+    if (Array.isArray(position) && Array.isArray(target) && designPose.position && designPose.target
+      && fov === designPose.fov && sameXyz(position, designPose.position) && sameXyz(target, designPose.target) && sameBlend(blend, designPose.blend)) return;
     if (position) designPose.position = asVec3(position, camera.position).toArray();
     if (target) designPose.target = asVec3(target, new THREE.Vector3(0, 1, -0.4)).toArray();
     if (fov != null) designPose.fov = fov;
+    designPose.blend = blend ? { ...blend } : null;
     if (!designPose.position || !designPose.target) {
       if (position) camera.position.copy(asVec3(position, camera.position));
       if (target) camera.lookAt(asVec3(target, new THREE.Vector3(0, 1, -0.4)));
@@ -591,9 +645,12 @@ export function createRenderer(canvas, preset, opts = {}) {
   }
   const interactiveObjects = () => activeHits();
 
+  // The canvas CSS box is the one truth for the camera aspect, the buffer, the raycasts and the object tags: the exact
+  // (fractional) rectangle the browser lays out, so the picture is never stretched (a phone at 2.625 pixels per CSS pixel).
   function cssSize() {
-    const w = canvas.clientWidth || (canvas.width / pixelRatio) || 1280;
-    const h = canvas.clientHeight || (canvas.height / pixelRatio) || 720;
+    const rect = canvas.getBoundingClientRect?.();
+    const w = rect?.width || canvas.clientWidth || (canvas.width / renderer.getPixelRatio()) || 1280;
+    const h = rect?.height || canvas.clientHeight || (canvas.height / renderer.getPixelRatio()) || 720;
     return { w, h };
   }
   const corner = new THREE.Vector3();
@@ -678,22 +735,50 @@ export function createRenderer(canvas, preset, opts = {}) {
   // ---- Frame loop
   let clockTime = 0;
   let lastNow = 0;
+  let lastLoopAt = 0; // the previous frame's timestamp, for the quality controller (0 after a pause)
   let frameNo = 0;
   let loopOn = false;
-  let rafId = 0;
+  let rafId = 0; // the staged start (boot)
+  let loopId = 0; // the frame loop
+  let frameHook = null;
+  let wasPortrait = null;
   let contextLost = false;
   let disposed = false;
   let firstFrameMs = null;
 
+  let sizedW = 0;
+  let sizedH = 0;
+  let sizedRatio = 0;
   function resize(width, height) {
     const size = cssSize();
-    const w = Math.max(1, Math.round(width ?? size.w));
-    const h = Math.max(1, Math.round(height ?? size.h));
-    renderer.setSize(w, h, false);
+    const w = Math.max(1, width ?? size.w);
+    const h = Math.max(1, height ?? size.h);
+    const ratio = renderer.getPixelRatio();
+    // The drawing buffer is only reallocated when the box really changed (setSize clears it).
+    if (Math.abs(w - sizedW) > 0.01 || Math.abs(h - sizedH) > 0.01 || ratio !== sizedRatio) {
+      renderer.setSize(w, h, false);
+      sizedW = w; sizedH = h; sizedRatio = ratio;
+    }
+    const portrait = h > w;
+    if (wasPortrait !== null && portrait !== wasPortrait) controller?.reset("orientation", performance.now());
+    wasPortrait = portrait;
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
     applyPose();
     shadowDirty = true;
+    emit("resize", { width: w, height: h, aspect: w / h });
+  }
+  // Resizes arrive in bursts (a rotation, the address bar sliding away, a split-screen drag). The first one is applied on
+  // the next frame, and a trailing one a moment later picks up the settled size (some browsers report the old size right
+  // after an orientation change).
+  const RESIZE_SETTLE_MS = 120;
+  let resizeFrame = 0;
+  let resizeTimer = 0;
+  function scheduleResize(settleMs = RESIZE_SETTLE_MS) {
+    if (disposed) return;
+    if (!resizeFrame) resizeFrame = requestAnimationFrame(() => { resizeFrame = 0; if (!disposed) resize(); });
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => { resizeTimer = 0; if (!disposed) resize(); }, settleMs);
   }
 
   function renderFrame(now) {
@@ -714,7 +799,6 @@ export function createRenderer(canvas, preset, opts = {}) {
     }
     room.update(dt, clockTime);
     const flashAge = now - lightning.start;
-    const smooth = (x) => x * x * (3 - 2 * x);
     thunderK = flashAge < 0 || flashAge >= LIGHTNING.riseMs + LIGHTNING.fallMs ? 0
       : flashAge < LIGHTNING.riseMs ? smooth(flashAge / LIGHTNING.riseMs)
         : 1 - smooth((flashAge - LIGHTNING.riseMs) / LIGHTNING.fallMs);
@@ -722,30 +806,45 @@ export function createRenderer(canvas, preset, opts = {}) {
     atmosphere.update(dt, stateName);
     applyLighting(clockTime);
     updateHighlights(clockTime);
-    renderer.shadowMap.needsUpdate = shadowDirty || frameNo % 2 === 0;
+    renderer.shadowMap.needsUpdate = shadowDirty || frameNo % knobs.shadowEvery === 0;
     shadowDirty = false;
     renderer.render(scene, camera);
     frameNo++;
   }
 
   const schedule = (fn) => (rafId = requestAnimationFrame(fn));
+  // The one frame loop. The host's per-frame work (camera, HUD) runs through setFrameHook, so there is one rAF, not two.
   function loop(now) {
     if (!loopOn || disposed) return;
-    schedule(loop);
+    loopId = requestAnimationFrame(loop);
     if (document.hidden || contextLost) return;
+    if (controller && lastLoopAt) controller.frame(now - lastLoopAt, now);
+    lastLoopAt = now;
+    if (frameHook) {
+      try { frameHook(now); } catch (e) { console.error(e); }
+    }
     renderFrame(now);
   }
   function start() {
     if (loopOn || disposed) return;
     loopOn = true;
     lastNow = 0;
-    schedule(loop);
+    lastLoopAt = 0;
+    loopId = requestAnimationFrame(loop);
   }
   function stop() {
     loopOn = false;
-    cancelAnimationFrame(rafId);
+    cancelAnimationFrame(loopId);
   }
-  function onVisibility() { lastNow = 0; shadowDirty = true; }
+  // A hidden tab draws nothing: the loop is cancelled, and starts again when the tab is shown. The story keeps its state.
+  function onVisibility() {
+    lastNow = 0;
+    lastLoopAt = 0;
+    shadowDirty = true;
+    controller?.reset(document.hidden ? "hidden" : "visible", performance.now());
+    cancelAnimationFrame(loopId);
+    if (!document.hidden && loopOn && !disposed) loopId = requestAnimationFrame(loop);
+  }
   document.addEventListener("visibilitychange", onVisibility);
   function onLost(e) {
     e.preventDefault();
@@ -755,13 +854,20 @@ export function createRenderer(canvas, preset, opts = {}) {
   function onRestored() {
     contextLost = false;
     lastNow = 0;
+    lastLoopAt = 0;
+    controller?.reset("contextrestored", performance.now());
     shadowDirty = true;
     emit("contextrestored", {});
   }
   canvas.addEventListener("webglcontextlost", onLost);
   canvas.addEventListener("webglcontextrestored", onRestored);
-  const resizeObserver = typeof ResizeObserver === "function" ? new ResizeObserver(() => resize()) : null;
+  const resizeObserver = typeof ResizeObserver === "function" ? new ResizeObserver(() => scheduleResize()) : null;
   resizeObserver?.observe(canvas);
+  const onViewportChange = () => scheduleResize();
+  const onOrientation = () => scheduleResize(350);
+  globalThis.addEventListener?.("resize", onViewportChange);
+  globalThis.addEventListener?.("orientationchange", onOrientation);
+  globalThis.visualViewport?.addEventListener?.("resize", onViewportChange);
 
   // ---- Lightning: one soft cool flash per 'bhoot:thunder' (the Audio_Director sends it, and never
   // in the Intentional_Silence). Off under reduced motion, in the dawn, and at most once per 8 s.
@@ -775,6 +881,46 @@ export function createRenderer(canvas, preset, opts = {}) {
     lightning.count++;
   }
   globalThis.addEventListener?.("bhoot:thunder", onThunder);
+
+  // ---- Quality: live changes and the Auto controller
+  function qualityInfo() {
+    return { mode: plan.mode, preset: knobs.preset, assetPreset: presetName, tier, resolutionScale: scale, pixelRatio: renderer.getPixelRatio(), adaptive: plan.adaptive, mobile: device.mobile };
+  }
+  /** Set the canvas buffer's pixel ratio. The canvas CSS size is untouched (setSize with updateStyle false), so HTML stays sharp. */
+  function applyResolution() {
+    const ratio = effectiveRatio(dprNow(), knobs.cap, scale);
+    if (ratio === renderer.getPixelRatio()) return;
+    renderer.setPixelRatio(ratio); // re-applies the last size at the new ratio
+    shadowDirty = true;
+  }
+  function onQualityChange({ scale: nextScale, tier: nextTier, reason }) {
+    scale = nextScale;
+    if (nextTier !== tier) {
+      tier = nextTier;
+      knobs = knobsFor(plan, tier, presetName);
+      applyShadows();
+      atmosphere.setDensity(knobs);
+    }
+    applyResolution();
+    emit("qualitychange", { ...qualityInfo(), reason });
+  }
+  function makeController() {
+    controller = plan.adaptive ? createQualityController({ start: { scale, tier }, tiers: plan.tiers, onChange: onQualityChange }) : null;
+    lastLoopAt = 0;
+  }
+  function setQualityMode(mode) {
+    plan = planQuality(modeOf(mode), device, dprNow());
+    tier = 0;
+    scale = plan.startScale;
+    knobs = knobsFor(plan, tier, presetName);
+    makeController();
+    applyShadows();
+    atmosphere.setDensity(knobs);
+    applyResolution();
+    emit("qualitychange", { ...qualityInfo(), reason: "mode" });
+    return { mode: plan.mode, preset: knobs.preset, needsReload: plan.antialias !== builtAntialias || plan.preset !== presetName };
+  }
+  makeController();
 
   resize();
   applyLighting(0);
@@ -804,6 +950,7 @@ export function createRenderer(canvas, preset, opts = {}) {
       materials.get(warmQueue.shift());
     } else {
       stage = 3;
+      controller?.reset("ready", performance.now()); // the start-up hitches are not a speed measurement
       emit("ready", { ms: performance.now() - t0 }, true);
       resolveReady(true);
       return;
@@ -850,11 +997,26 @@ export function createRenderer(canvas, preset, opts = {}) {
       };
     }) : [];
     const info = renderer.info;
+    const buffer = renderer.getDrawingBufferSize(new THREE.Vector2());
     return {
-      preset: presetName,
+      preset: knobs.preset,
+      qualityMode: plan.mode,
+      assetPreset: presetName,
       lightingState: stateName,
       pixelRatio: renderer.getPixelRatio(),
-      pixelRatioCap: cap,
+      pixelRatioCap: knobs.cap,
+      resolutionScale: scale,
+      drawingBufferSize: [buffer.x, buffer.y],
+      antialias: builtAntialias,
+      shadowEvery: knobs.shadowEvery,
+      adaptation: {
+        adaptive: plan.adaptive,
+        mobile: device.mobile,
+        reasons: device.reasons ?? [],
+        tier,
+        controller: controller ? controller.state() : null,
+        log: controller ? controller.log : [], // the last decisions (a ring buffer)
+      },
       size: cssSize(),
       toneMapping: "ACESFilmic",
       outputColorSpace: renderer.outputColorSpace,
@@ -882,9 +1044,16 @@ export function createRenderer(canvas, preset, opts = {}) {
     document.removeEventListener("visibilitychange", onVisibility);
     globalThis.removeEventListener?.("bhoot:thunder", onThunder);
     atmosphere.dispose();
+    controller = null;
+    frameHook = null;
     canvas.removeEventListener("webglcontextlost", onLost);
     canvas.removeEventListener("webglcontextrestored", onRestored);
     resizeObserver?.disconnect();
+    globalThis.removeEventListener?.("resize", onViewportChange);
+    globalThis.removeEventListener?.("orientationchange", onOrientation);
+    globalThis.visualViewport?.removeEventListener?.("resize", onViewportChange);
+    cancelAnimationFrame(resizeFrame);
+    clearTimeout(resizeTimer);
     canvas.style.cursor = "";
     for (const g of highlights.values()) g.removeFromParent();
     highlights.clear();
@@ -923,6 +1092,9 @@ export function createRenderer(canvas, preset, opts = {}) {
     setLightingState,
     getLightingState: () => stateName,
     setRainIntensity: atmosphere.setRain,
+    setQualityMode,
+    getQuality: qualityInfo,
+    setFrameHook: (fn) => { frameHook = typeof fn === "function" ? fn : null; },
     setCameraPose,
     play,
     registerEffect,

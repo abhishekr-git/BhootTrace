@@ -1,7 +1,9 @@
 // BhootTrace 1.0 — Bhoot_Vision (tasks 10.2 and 13.4; Requirements 18, 26.2, 55.2).
 //
 //   const vision = createBhootVision({ THREE, renderer, room, hero, camera, container,
-//                                      audio, reducedMotion, lowPreset, onDone, requestCamera });
+//                                      audio, reducedMotion, lowPreset, onDone, requestCamera, frameSource });
+//   frameSource(fn) -> unsubscribe   optional: share the host's frame loop (fn(dtSeconds) once per frame)
+//                                    instead of running a second requestAnimationFrame loop
 //   director.on((m) => vision.handle(m));          // it reacts to Story_Director messages only
 //   vision.onDone((name) => director.dispatch({ type: "ANIMATION_DONE", name })); // returns unsubscribe
 //   vision.update(dtSeconds)                       // call once per frame (or let the built-in rAF loop run)
@@ -230,7 +232,7 @@ function clipLine(a, b, w, h) {
 
 export function createBhootVision({
   THREE, renderer = null, room = null, hero, camera, container = null, audio = null,
-  reducedMotion = false, lowPreset = false, onDone = null, requestCamera = null, playerPaced = false,
+  reducedMotion = false, lowPreset = false, onDone = null, requestCamera = null, playerPaced = false, frameSource = null,
 } = {}) {
   if (!THREE || !hero?.objects || !camera) throw new TypeError("createBhootVision needs { THREE, hero, camera }");
   void room; void audio; // the room stays untouched; audio comes from the planner
@@ -253,7 +255,13 @@ export function createBhootVision({
     for (const [key, value] of Object.entries(attrs)) el.setAttribute(key, String(value));
     return el;
   };
-  const show = (el, on, display = "block") => { el.style.display = on ? display : "none"; };
+  // The overlay is redrawn every frame, so a write that changes nothing is skipped (each one makes the browser
+  // restyle). Positions are rounded to 0.1 px so a still camera gives still values.
+  const r1 = (n) => Math.round(n * 10) / 10;
+  const px = (n) => `${r1(n)}px`;
+  const setStyle = (el, props) => { for (const key of Object.keys(props)) { const v = String(props[key]); if (el.style[key] !== v) el.style[key] = v; } };
+  const setAttr = (el, name, value) => { const v = String(value); if (!el.getAttribute || el.getAttribute(name) !== v) el.setAttribute(name, v); };
+  const show = (el, on, display = "block") => { const v = on ? display : "none"; if (el.style.display !== v) el.style.display = v; };
 
   let low = Boolean(lowPreset);
   let reduced = Boolean(reducedMotion);
@@ -627,7 +635,7 @@ export function createBhootVision({
       }
     }
     vision.strip = best;
-    Object.assign(chainBox.style, { bottom: `${best.bottom}px`,
+    setStyle(chainBox, { bottom: `${best.bottom}px`,
       left: best.pos === "left" ? "8px" : best.pos === "right" ? "auto" : "50%", right: best.pos === "right" ? "8px" : "auto",
       transform: best.pos === "center" ? "translateX(-50%)" : "none" });
   }
@@ -744,33 +752,33 @@ export function createBhootVision({
     const cut = seg.kind === "broken" ? BREAK_AT : 1;
     const end = lerp2(s.a, s.b, seg.p * cut);
     show(seg.line, true);
-    seg.line.setAttribute("x1", s.a.x);
-    seg.line.setAttribute("y1", s.a.y);
-    seg.line.setAttribute("x2", end.x);
-    seg.line.setAttribute("y2", end.y);
-    seg.line.setAttribute("stroke-width", current ? 2.5 : 1.5);
-    seg.line.setAttribute("opacity", current ? 0.95 : 0.42);
+    setAttr(seg.line, "x1", r1(s.a.x));
+    setAttr(seg.line, "y1", r1(s.a.y));
+    setAttr(seg.line, "x2", r1(end.x));
+    setAttr(seg.line, "y2", r1(end.y));
+    setAttr(seg.line, "stroke-width", current ? 2.5 : 1.5);
+    setAttr(seg.line, "opacity", current ? 0.95 : 0.42);
     if (seg.kind === "broken") {
       const done = seg.p >= 1;
       show(seg.cross, done);
       show(seg.tail, done);
       if (done) {
         const c = lerp2(s.a, s.b, BREAK_AT + 0.03);
-        seg.cross.setAttribute("d", `M${c.x - 7} ${c.y - 7}L${c.x + 7} ${c.y + 7}M${c.x + 7} ${c.y - 7}L${c.x - 7} ${c.y + 7}`);
-        seg.cross.setAttribute("opacity", current ? 1 : 0.6);
+        setAttr(seg.cross, "d", `M${c.x - 7} ${c.y - 7}L${c.x + 7} ${c.y + 7}M${c.x + 7} ${c.y - 7}L${c.x - 7} ${c.y + 7}`);
+        setAttr(seg.cross, "opacity", current ? 1 : 0.6);
         const t0 = lerp2(s.a, s.b, BREAK_AT + 0.1);
-        seg.tail.setAttribute("x1", t0.x);
-        seg.tail.setAttribute("y1", t0.y);
-        seg.tail.setAttribute("x2", s.b.x);
-        seg.tail.setAttribute("y2", s.b.y);
+        setAttr(seg.tail, "x1", r1(t0.x));
+        setAttr(seg.tail, "y1", r1(t0.y));
+        setAttr(seg.tail, "x2", r1(s.b.x));
+        setAttr(seg.tail, "y2", r1(s.b.y));
       }
     }
     const pulsing = current && !reduced && seg.p > 0.05;
     show(seg.pulse, pulsing);
     if (pulsing) {
       const at = lerp2(s.a, s.b, ((vision.time * 0.6) % 1) * seg.p * cut);
-      seg.pulse.setAttribute("cx", at.x);
-      seg.pulse.setAttribute("cy", at.y);
+      setAttr(seg.pulse, "cx", r1(at.x));
+      setAttr(seg.pulse, "cy", r1(at.y));
     }
   }
 
@@ -937,12 +945,11 @@ export function createBhootVision({
       if (at.front) { centre = at; radius = clamp(Math.abs(bottom.y - top.y) * 0.3, 70, 0.3 * Math.min(w, h)); }
     }
     show(circle, centre.front && !vision.waiting);
-    Object.assign(circle.style, { left: `${centre.x - radius}px`, top: `${centre.y - radius}px`,
-      width: `${radius * 2}px`, height: `${radius * 2}px` });
+    setStyle(circle, { left: px(centre.x - radius), top: px(centre.y - radius), width: px(radius * 2), height: px(radius * 2) });
     const pulse = reduced || low ? 0.5 : 0.5 + 0.5 * Math.sin(vision.time * 3);
-    circle.style.boxShadow = low ? "none"
-      : `0 0 ${12 + 12 * pulse}px rgba(95,216,255,0.55), inset 0 0 ${16 + 10 * pulse}px rgba(95,216,255,0.35)`;
-    if (!reduced) ring.style.transform = `rotate(${(vision.time * 40) % 360}deg)`;
+    // The glow and the ring turn smoothly, but in whole-pixel and half-degree steps: a style write per frame for a change nobody can see is wasted work.
+    setStyle(circle, { boxShadow: low ? "none" : `0 0 ${Math.round(12 + 12 * pulse)}px rgba(95,216,255,0.55), inset 0 0 ${Math.round(16 + 10 * pulse)}px rgba(95,216,255,0.35)` });
+    if (!reduced) setStyle(ring, { transform: `rotate(${Math.round(((vision.time * 40) % 360) * 2) / 2}deg)` });
 
     for (const name of LISTED) {
       const p = project(worldOf(name));
@@ -972,8 +979,8 @@ export function createBhootVision({
       show(targetRing, visible);
       const beat = reduced ? 0 : 0.5 + 0.5 * Math.sin(vision.time * 3);
       const r = target.radius * (1 + 0.06 * beat + 0.25 * vision.repulse);
-      Object.assign(targetRing.style, { left: `${target.x - r}px`, top: `${target.y - r}px`, width: `${r * 2}px`, height: `${r * 2}px`,
-        boxShadow: low ? "none" : `0 0 ${10 + 12 * beat + 20 * vision.repulse}px rgba(126,240,255,${0.5 + 0.3 * vision.repulse}), inset 0 0 12px rgba(126,240,255,0.35)` });
+      setStyle(targetRing, { left: px(target.x - r), top: px(target.y - r), width: px(r * 2), height: px(r * 2),
+        boxShadow: low ? "none" : `0 0 ${Math.round(10 + 12 * beat + 20 * vision.repulse)}px rgba(126,240,255,${Math.round((0.5 + 0.3 * vision.repulse) * 100) / 100}), inset 0 0 12px rgba(126,240,255,0.35)` });
       if (visible) ringRect = { x: target.x - target.radius - 4, y: target.y - target.radius - 4, w: target.radius * 2 + 8, h: target.radius * 2 + 8 };
     }
 
@@ -994,7 +1001,7 @@ export function createBhootVision({
 
     // callouts: placed beside their projected objects, clear of the HUD, the strip and each other
     const shown = vision.callouts.filter((c) => !c.tag || c.edge || c.hint);
-    for (const c of vision.callouts) show(c.leader, false);
+    for (const c of vision.callouts) c.leaderOn = false; // decided below; applied once, so a still leader is not hidden and shown again every frame
     if (shown.length) {
       for (const c of vision.callouts) measure(c, w);
       const extra = [stripRectFor(w, h), ...hudRects()];
@@ -1007,23 +1014,32 @@ export function createBhootVision({
       layoutCallouts(items, { w, h }, reservedZones({ w, h }, extra)).forEach((r, i) => {
         const c = shown[i];
         c.prefer = r.side;
-        c.el.style.left = `${r.x}px`;
-        c.el.style.top = `${r.y}px`;
+        setStyle(c.el, { left: px(r.x), top: px(r.y) });
         const anchorOk = c.tag && !c.hint ? true : project(anchorWorld(c.key)).visible;
-        show(c.leader, anchorOk);
-        c.leader.setAttribute("x1", r.leader.x);
-        c.leader.setAttribute("y1", r.leader.y);
-        c.leader.setAttribute("x2", r.anchor.x);
-        c.leader.setAttribute("y2", r.anchor.y);
+        c.leaderOn = anchorOk;
+        setAttr(c.leader, "x1", r1(r.leader.x));
+        setAttr(c.leader, "y1", r1(r.leader.y));
+        setAttr(c.leader, "x2", r1(r.anchor.x));
+        setAttr(c.leader, "y2", r1(r.anchor.y));
       });
     }
+    for (const c of vision.callouts) show(c.leader, c.leaderOn === true);
     if (panelOn()) { vision.panelH = legendBox.offsetHeight || vision.panelH; chooseSide(w, h); placeLegend(w, h); }
     placeWhatIf(dt);
     if (reveal && reveal.t >= reveal.dur) finishReveal();
   }
 
   let frame = null;
+  let unsubscribe = null; // when the host shares its frame loop (frameSource)
   function startLoop() {
+    if (typeof frameSource === "function") {
+      if (unsubscribe !== null) return;
+      unsubscribe = frameSource((dt) => {
+        update(Math.min(0.1, dt));
+        if (!vision.active && !vision.returning) stopLoop();
+      }) ?? (() => {});
+      return;
+    }
     if (frame !== null || typeof globalThis.requestAnimationFrame !== "function") return;
     let last = null;
     const tick = (now) => {
@@ -1038,6 +1054,7 @@ export function createBhootVision({
     frame = globalThis.requestAnimationFrame(tick);
   }
   function stopLoop() {
+    if (unsubscribe !== null) { unsubscribe(); unsubscribe = null; }
     if (frame !== null && typeof globalThis.cancelAnimationFrame === "function") globalThis.cancelAnimationFrame(frame);
     frame = null;
   }
@@ -1060,7 +1077,7 @@ export function createBhootVision({
   }
   function placeLegend(w, h) {
     const r = legendRectFor(w, h);
-    Object.assign(legendBox.style, { left: `${r.x}px`, top: `${r.y}px`, width: `${r.w}px` });
+    setStyle(legendBox, { left: px(r.x), top: px(r.y), width: px(r.w) });
   }
   // The what-if arrow: a dashed green curve from the second attempt (the new slip) back to the FIRST slip, with its label.
   function startWhatIf() {
