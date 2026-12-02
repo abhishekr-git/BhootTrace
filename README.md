@@ -1,4 +1,5 @@
 # BhootTrace 1.0: The Guest Who Never Left
+[![Play live](https://img.shields.io/badge/PLAY%20LIVE-bhoottrace.onrender.com-b8860b?logo=render&logoColor=white)](https://bhoottrace.onrender.com)
 
 ![Python](https://img.shields.io/badge/Python-3.14%20stdlib-3776AB?logo=python&logoColor=white)
 ![Three.js](https://img.shields.io/badge/Three.js-0.187.0-000000?logo=threedotjs&logoColor=white)
